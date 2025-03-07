@@ -46,13 +46,10 @@ int (timer_get_conf)(uint8_t timer, uint8_t *st) {
 }
 
 
-int (timer_display_conf)(uint8_t timer, uint8_t st,
-                        enum timer_status_field field) {
-  /* To be implemented by the students */
-  printf("%s is not yet implemented!\n", __func__);
 int (timer_display_conf)(uint8_t timer, uint8_t st, enum timer_status_field field) { //Leonor
 
   /*
+  FUNCTION DESCRIPTION
   - conf(uint8_t st) is like a code that describes how the timer is configured
     (uses a union that is already implemented)
   - field is what part of the setup to check aka ...
@@ -65,7 +62,7 @@ int (timer_display_conf)(uint8_t timer, uint8_t st, enum timer_status_field fiel
 
   union timer_status_field_val conf_val; //bank for data we need
 
-  /*(union parameters
+  /*(TYPES OF FIELDS
       - uint8_t byte;               // The status byte
       - enum timer_init in_mode;    // The initialization mode
       - uint8_t count_mode;         // The counting mode: 0, 1,.., 5
@@ -74,27 +71,50 @@ int (timer_display_conf)(uint8_t timer, uint8_t st, enum timer_status_field fiel
 
   switch (field) {
     case TIMER_STATUS_BYTE:
-        conf_val.byte = conf;
+        conf_val.byte = st;
       break;
 
     case TIMER_INIT_MODE:
-      //bits 5,4 (check 2)
+      //bits 5,4 (as described in part2 of the documentation) describe the initialization mode
       /*
         enum timer_init{
-         - INVAL_val, 		//Invalid initialization mode
-         - LSB_only,	//Initialization only of the LSB
-         - MSB_only,	//Initialization only of the MSB
-         - MSB_after_LSB	//Initialization of LSB and MSB, in this order
+         - INVAL_val, ->00 		//Invalid initialization mode
+         - LSB_only, ->01	//Initialization only of the LSB
+         - MSB_only, -> 10 //Initialization only of the MSB
+         - MSB_after_LSB -> 11	//Initialization of LSB and MSB, in this order
       };
        */
+
+      uint8_t init_mode_bits = (st >> 4) & 0x03;
+
+      case 1:
+        conf_val.in_mode = LSB_only;
+        break;
+
+      case 2:
+        conf_val.in_mode = MSB_only;
+        break;
+
+      case 3:
+        conf_val.in_mode = MSB_after_LSB;
+        break;
+
+      default:
+        conf_val.in_mode = INVAL_val;
+        break;
+
       break;
 
     case TIMER_COUNT_MODE:
+      // Bits 1-3 of the byte represent the counting mode
+      conf_val.count_mode = (st >> 1) & 0x07;
       break;
 
     case BCD:
+       conf_val.bcd = st & 0x01;
       break;
 
+    timer_print_config(timer, field, conf_val);
 
   return 1;
 }
