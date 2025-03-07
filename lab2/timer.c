@@ -38,10 +38,51 @@ int (timer_get_conf)(uint8_t timer, uint8_t *st) {
   return 1;
 }
 
-int (timer_display_conf)(uint8_t timer, uint8_t st,
-                        enum timer_status_field field) {
-  /* To be implemented by the students */
-  printf("%s is not yet implemented!\n", __func__);
+int (timer_display_conf)(uint8_t timer, uint8_t st, enum timer_status_field field) { //Leonor
+
+  /*
+  - conf(uint8_t st) is like a code that describes how the timer is configured
+    (uses a union that is already implemented)
+  - field is what part of the setup to check aka ...
+      * how it starts aka initialization mode or...
+      * how it counts (counting mode) or ...
+      * if it's using normal or special numbers (BCD flag)
+  - the function must take the conf code, decode it according to the field and then print using timer_print_config
+    (that's supposed to be implemented by teachers i think)
+   */
+
+  union timer_status_field_val conf_val; //bank for data we need
+
+  /*(union parameters
+      - uint8_t byte;               // The status byte
+      - enum timer_init in_mode;    // The initialization mode
+      - uint8_t count_mode;         // The counting mode: 0, 1,.., 5
+      - bool bcd;
+  */
+
+  switch (field) {
+    case TIMER_STATUS_BYTE:
+        conf_val.byte = conf;
+      break;
+
+    case TIMER_INIT_MODE:
+      //bits 5,4 (check 2)
+      /*
+        enum timer_init{
+         - INVAL_val, 		//Invalid initialization mode
+         - LSB_only,	//Initialization only of the LSB
+         - MSB_only,	//Initialization only of the MSB
+         - MSB_after_LSB	//Initialization of LSB and MSB, in this order
+      };
+       */
+      break;
+
+    case TIMER_COUNT_MODE:
+      break;
+
+    case BCD:
+      break;
+
 
   return 1;
 }
