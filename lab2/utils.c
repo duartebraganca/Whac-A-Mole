@@ -16,9 +16,14 @@ int(util_get_MSB)(uint16_t val, uint8_t *msb) {
   return 1;
 }
 
-int (util_sys_inb)(int port, uint8_t *value) {
-  /* To be implemented by the students */
-  printf("%s is not yet implemented!\n", __func__);
-
-  return 1;
+int util_sys_inb(int port, uint8_t *byte) {
+  if (byte == NULL) {
+    return 1;
+  }
+  uint32_t temp;
+  if (sys_inb(port, &temp) != OK) {
+    return 1;
+  }
+  *byte = (uint8_t)temp;
+  return 0;
 }
