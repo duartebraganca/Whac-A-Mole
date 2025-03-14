@@ -5,11 +5,52 @@
 
 #include "i8254.h"
 
-int (timer_set_frequency)(uint8_t timer, uint32_t freq) {
-  /* To be implemented by the students */
-  printf("%s is not yet implemented!\n", __func__);
+/*
+FUNCTION DESCRIPTION
+  Set the frequency of a specific timer
+*/
+int (timer_set_frequency)(uint8_t timer, uint32_t freq) { // Duarte Pombo
+  if (freq < 19 || freq > TIMER_FREQ) //Based on the Intel 8254 PIT freq range limitations
+    return 1; //not a valid freq
 
-  return 1;
+  uint8_t st;
+  if (timer_get_conf(timer , &st) != OK) //save current configuration to avoid data loss
+    return 1; //error fetching current config
+  
+  /* 
+  Structure of the control block from MSB (right) to LSB (left);
+  +-----+-----+-----+-----+-----+-----+-----+-----+
+  | SC1 | SC0 | RW1 | RW0 | M2  | M1  | M0  | BCD | 
+  +-----+-----+-----+-----+-----+-----+-----+-----+
+    > SC* Select Counter Bits
+    > RW* Initialization Mode
+    > M* Timer Count Mode
+    > BCD Conting Base
+
+    source: intel-82c54-timer.pdf
+  */
+
+  //construct control address to load desired freq onto timer
+  uint8_t ctrl = (st & 0x0F) | TIMER_LSB_MSB | TIMER_SEL(timer);
+
+  int16_t div = TIMER_FREQ / freq;
+
+  int8_t div_lsb,div_msb
+
+  //sys_outb caps at 8 bites of information at a time
+  util_get_LSB(div, &lsb); // Get LSB of divisor (TODO : needs implementation)
+  util_get_MSB(div, &msb); // Get MSB of divisor (TODO : needs implementation)
+
+  if (sys_outb(TIMER_CTRL, control) != OK) 
+    return 1; // Send control word
+  if (sys_outb(TIMER_0 + timer, lsb) != OK) 
+    return 1; // Send LSB
+  if (sys_outb(TIMER_0 + timer, msb) != OK) 
+    return 1; // Send MSB
+
+
+
+  return 0; //success
 }
 
 int (timer_subscribe_int)(uint8_t *bit_no) {
@@ -32,15 +73,16 @@ void (timer_int_handler)() {
 }
 
 int (timer_get_conf)(uint8_t timer, uint8_t *st) {
-    if (timer > 2 || st == NULL) {
+    //error handeling
+    if (timer > 2 || st == NULL)
       return 1;
-    }
 
-    uint8_t rb_command = TIMER_RB_CMD | TIMER_RB_COUNT_ | TIMER_RB_SEL(timer);
 
-    if (sys_outb(TIMER_CTRL, rb_command) != OK) {
+    uint8_t rb_command = TIMER_RB_CMD | TIMER_RB_COUNT_ | TIMER_RB_SEL(timer); // generate a Read Back Command
+
+    //error handeling
+    if (sys_outb(TIMER_CTRL, rb_command) != OK)
       return 1;
-    }
 
     return util_sys_inb(TIMER_0 + timer, st);
 }
@@ -88,7 +130,7 @@ int (my_timer_display_conf)(uint8_t timer, uint8_t st, enum timer_status_field f
 
 	  	switch (init_mode_bits) {
                 case 0:
-                    conf_val.in_mode = INVAL_val; // Invalid mode
+                    conf_val.in_mode = INVAL_val; // Invalid mode (Duarte: isto ja n fica covered com o default?)
                     break;
                 case 1:
                     conf_val.in_mode = LSB_only; // LSB only
