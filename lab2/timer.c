@@ -9,7 +9,7 @@
 FUNCTION DESCRIPTION
   Set the frequency of a specific timer
 */
-int (timer_set_frequency)(uint8_t timer, uint32_t freq) { // Duarte Pombo
+int (timer_set_frequency)(uint8_t timer, uint32_t freq) {
   if (freq < 19 || freq > TIMER_FREQ) //Based on the Intel 8254 PIT freq range limitations
     return 1; //not a valid freq
 
@@ -88,7 +88,7 @@ int (timer_get_conf)(uint8_t timer, uint8_t *st) {
 }
 
 
-int (my_timer_display_conf)(uint8_t timer, uint8_t st, enum timer_status_field field) { //Leonor
+int (timer_display_conf)(uint8_t timer, uint8_t st, enum timer_status_field field) { //Leonor
 
   /*
   FUNCTION DESCRIPTION
