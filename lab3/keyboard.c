@@ -6,6 +6,7 @@
 #include <stdint.h>
 
 
+#include "i8042.h"
 
 void (kbc_ih)() {
     uint8_t status;
