@@ -38,8 +38,8 @@ int (timer_set_frequency)(uint8_t timer, uint32_t freq) {
   int8_t div_lsb,div_msb
 
   //sys_outb caps at 8 bites of information at a time
-  util_get_LSB(div, &lsb); // Get LSB of divisor (TODO : needs implementation)
-  util_get_MSB(div, &msb); // Get MSB of divisor (TODO : needs implementation)
+  util_get_LSB(div, &lsb); // Get LSB of divisor
+  util_get_MSB(div, &msb); // Get MSB of divisor 
 
   if (sys_outb(TIMER_CTRL, control) != OK) 
     return 1; // Send control word
