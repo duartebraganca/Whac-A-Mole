@@ -1,0 +1,7 @@
+{
+    "files.associations": {
+        "i8254.h": "c",
+        "timer.h": "c",
+        "stdbool.h": "c"
+    }
+}
