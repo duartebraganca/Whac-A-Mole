@@ -28,3 +28,7 @@ void (kbc_ih)() {
 
     //acho que falta dar handle de scancodes com 2 bytes
 }
+
+int (kbd_test_poll)(){
+    //ja trato disto
+}
