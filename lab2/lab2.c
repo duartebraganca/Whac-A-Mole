@@ -3,6 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+extern int counter;
 
 int main(int argc, char *argv[]) {
   // sets the language of LCF messages (can be either EN-US or PT-PT)
@@ -45,13 +46,12 @@ int(timer_test_int)(uint8_t time) {
   int r;
   int ipc_status;
   message msg;
-  int irq_set = 0;
   
   if (timer_subscribe_int(&bit_no) != 0) {
       return 1;
   }
 
-  irq_set = BIT(bit_no);
+  int irq_set = BIT(bit_no);
   
   while (time>0) {
       if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) {
@@ -63,6 +63,11 @@ int(timer_test_int)(uint8_t time) {
               case HARDWARE:
                 if (msg.m_notify.interrupts & irq_set) {
                       timer_int_handler();
+                      if (counter%sys_hz()==0){
+                        timer_print_elapsed_time();
+                        counter=0;
+                        time--;
+                      }
                   }
                   break;
               default:
@@ -73,6 +78,6 @@ int(timer_test_int)(uint8_t time) {
   if (timer_unsubscribe_int() != 0) {
     printf("Error: timer_unsubscribe_int failed\n");
     return 1;
-}
+  }
   return 0;
 }

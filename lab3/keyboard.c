@@ -8,12 +8,17 @@
 
 #include "i8042.h"
 
-//scancode and has_e0 needs global
+int keyboard_hook_id = 0;
+bool has_e0 = false;
+uint8_t scancode = 0;
 
 void (kbc_ih)() {
+    read_byte();
+}
+
+int read_byte(){
     uint8_t status;
     uint8_t data;
-    static bool has_e0 = false;
 
     sys_inb_count(KBC_STATUS_REG, &status);
 
@@ -23,7 +28,7 @@ void (kbc_ih)() {
         return; 
     }
 
-    sys_inb_count(KBC_OUT_BUF, &data);
+    sys_inb_count(KBC_OUT_BUF, &data); //*
     if (data == 0xE0) { 
         has_e0 = true; 
         return 0; 
@@ -34,6 +39,22 @@ void (kbc_ih)() {
     } else {
         scancode = data; 
     }
-    //sys_inb_counter++; pq?
     }
+}
+
+int (keyboard_subscribe_int)(uint8_t *bit_no) {
+    if (sys_irqsetpolicy(TIMER0_IRQ, IRQ_REENABLE, &keyboard_hook_id) != OK) {
+      printf("Error setting timer interrupt policy\n");
+      return -1;
+    }
+    *bit_no = (uint8_t)keyboard_hook_id;
+    return 0;
+}
+  
+int (keyboard_unsubscribe_int)() {
+    if (sys_irqrmpolicy(&keyboard_hook_id) != OK) {
+        printf("Error removing timer interrupt policy\n");
+        return -1;
+    }
+    return 0;
 }

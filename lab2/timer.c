@@ -6,7 +6,7 @@
 #include "i8254.h"
 
 static int timer_hook_id = 0;
-unsigned long counter = 0;
+int counter = 0;
 
 /*
 FUNCTION DESCRIPTION
@@ -74,10 +74,6 @@ int (timer_unsubscribe_int)() {
   }
 
   return 0;
-}
-
-int timer_get_counter() {
-  return counter;
 }
 
 void (timer_int_handler)() {
