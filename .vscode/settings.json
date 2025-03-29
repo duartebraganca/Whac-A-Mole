@@ -2,6 +2,10 @@
     "files.associations": {
         "i8254.h": "c",
         "timer.h": "c",
-        "stdbool.h": "c"
+        "stdbool.h": "c",
+        "stdint.h": "c",
+        "lab3.h": "c",
+        "i8042.h": "c",
+        "lcf.h": "c"
     }
 }
