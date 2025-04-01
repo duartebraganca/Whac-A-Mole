@@ -4,10 +4,15 @@
 #include <stdint.h>
 #include "i8042.h"
 #include "keyboard.h"
+#include "timer.h"
 
 extern int sys_inb_counter;
 extern bool has_e0;
 extern uint8_t scancode;
+
+// Timer related variables
+extern unsigned int timer_counter;
+
 
 int main(int argc, char *argv[]) {
   // sets the language of LCF messages (can be either EN-US or PT-PT)
@@ -127,8 +132,74 @@ int (kbd_test_poll)() {
 }
 
 int(kbd_test_timed_scan)(uint8_t n) {
-  /* To be completed by the students */
-  printf("%s is not yet implemented!\n", __func__);
+  uint8_t scancode_bytes[2];
+  uint8_t scancode_size = 0;
+  bool make = false;
+  bool esc_released = false;
+  int r;
+  uint8_t kbd_bit_no = 1;
+  uint8_t timer_bit_no = 0;
+  int kbd_irq = BIT(kbd_bit_no);
+  int timer_irq = BIT(timer_bit_no);
 
-  return 1;
+  // Subscribe to keyboard interrupts
+  if (keyboard_subscribe_int(&kbd_bit_no) != 0) {
+    return 1;
+  }
+
+  // Subscribe to timer interrupts
+  if (timer_subscribe_int(&timer_bit_no) != 0) {
+    return 1;
+  }
+
+  while (!esc_released && timer_counter < n * sys_hz()) {  // n seconds * 60 interrupts per second
+    int ipc_status;
+    message msg;
+    
+    if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) {
+      printf("driver_receive failed with: %d\n", r);
+      continue;
+    }
+    
+    if (is_ipc_notify(ipc_status)) {
+      switch (_ENDPOINT_P(msg.m_source)) {
+        case HARDWARE:
+          if (msg.m_notify.interrupts & timer_irq) {
+            timer_int_handler();
+          }
+          if (msg.m_notify.interrupts & kbd_irq) {
+            timer_counter = 0;  // Reset timer when key is pressed
+            kbc_ih();
+            make = !(scancode & 0x80);
+            if (has_e0) {
+              scancode_bytes[0] = 0xE0;
+              scancode_bytes[1] = scancode;
+              scancode_size = 2;
+            } else {
+              scancode_bytes[0] = scancode;
+              scancode_size = 1;
+            }
+            kbd_print_scancode(make, scancode_size, scancode_bytes);
+            if (scancode_size == 1 && scancode_bytes[0] == 0x81) {
+              esc_released = true;
+            }
+          }
+          break;
+        default:
+          break;
+      }
+    }
+  }
+
+  // Unsubscribe from both interrupts - order doesn't matter here
+  if (timer_unsubscribe_int() != 0) {
+    return 1;
+  }
+
+  if (keyboard_unsubscribe_int() != 0) {
+    return 1;
+  }
+
+  kbd_print_no_sysinb(sys_inb_counter);
+  return 0;
 }
