@@ -54,13 +54,16 @@
 *.idb
 *.pdb
 
-# MINIX specific
-lab*/*.o
-lab*/lab*
-trace.txt
-output.txt
-.gdbinit
-message.txt
+# MINIX LCOM specific
+# Ignore all .o files in lab directories
+lab*/**/*.o
+# Ignore compiled lab executables
+lab*/lab[0-9]
+# Ignore generated files
+**/trace.txt
+**/output.txt
+**/.gdbinit
+**/message.txt
 
 ### VSCode ###
 .vscode/*
