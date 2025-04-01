@@ -1,9 +1,9 @@
 #include <lcom/lcf.h>
 #include <lcom/lab3.h>
-
-
 #include <stdbool.h>
 #include <stdint.h>
+#include "i8042.h"
+#include "keyboard.h"
 
 extern int sys_inb_counter;
 extern bool has_e0;
@@ -39,13 +39,15 @@ int(kbd_test_scan)() {
   bool make = false;     // True for make codes, false for break codes
   bool esc_released = false;  // Set to true when ESC break code is detected
   int r;
-  int bit_no = 1;
+  uint8_t bit_no=1;
   int rq = BIT(bit_no);
-  int policy = IRQ_REENABLE | IRQ_EXCLUSIVE;
-  if (sys_irqsetpolicy(1, policy, &bit_no) != OK) {
-      printf("Error setting timer interrupt policy\n");
-      return -1;
-    }
+
+
+  // Subscribe to keyboard interrupts
+  if (keyboard_subscribe_int(&bit_no) != 0) {
+    return 1;
+  }
+
   while (!esc_released) {
       int ipc_status;
       message msg;
@@ -76,21 +78,52 @@ int(kbd_test_scan)() {
             }
       }
   }
-  if (sys_irqrmpolicy(&bit_no) != OK) {
-    printf("Error removing timer interrupt policy\n");
-    return -1;
+
+  // Unsubscribe from keyboard interrupts
+  if (keyboard_unsubscribe_int() != 0) {
+    return 1;
   }
 
   kbd_print_no_sysinb(sys_inb_counter);
-
   return 0;
 }
 
-int(kbd_test_poll)() {
-  /* To be completed by the students */
-  printf("%s is not yet implemented!\n", __func__);
+int (kbd_test_poll)() {
+  uint8_t scancode_bytes[2];
+  uint8_t scancode_size = 0;
+  bool make = false;
+  bool esc_released = false;
+  sys_inb_counter = 0; // Reset counter
 
-  return 1;
+  while (!esc_released) {
+      if (read_byte() == 0) {  // Successfully read a byte
+          make = !(scancode & 0x80);
+          if (has_e0) {
+              scancode_bytes[0] = 0xE0;
+              scancode_bytes[1] = scancode;
+              scancode_size = 2;
+              has_e0 = false;
+          } else {
+              scancode_bytes[0] = scancode;
+              scancode_size = 1;
+          }
+          
+          kbd_print_scancode(make, scancode_size, scancode_bytes);
+          
+          // Check for ESC break code
+          if (scancode_size == 1 && scancode_bytes[0] == 0x81) {
+              esc_released = true;
+          }
+      }
+      
+      tickdelay(micros_to_ticks(20000)); // Prevent CPU overload
+  }
+
+  // Re-enable keyboard interrupts before returning
+  if (keyboard_re_enable_int() != 0) return 1;
+
+  kbd_print_no_sysinb(sys_inb_counter);
+  return 0;
 }
 
 int(kbd_test_timed_scan)(uint8_t n) {

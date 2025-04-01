@@ -8,26 +8,108 @@
 
 
 #include "i8042.h"
+#include "keyboard.h"
+
+
+
 bool has_e0 = false;
 uint8_t scancode = 0;
+static int keyboard_hook_id = 1;  // Hook ID for keyboard interrupts
+
+#ifdef LAB3
 int sys_inb_counter = 0;
+#endif
+
+// Bottom Layer: Direct KBC register access
+int kbc_read_status(uint8_t *status) {
+    uint32_t status32;
+    #ifdef LAB3
+    sys_inb_counter++;
+    #endif
+    if (sys_inb(KBC_STATUS_REG, &status32) != OK) return 1;
+    *status = (uint8_t)status32;
+    return 0;
+}
+
+int kbc_read_data(uint8_t *data) {
+    uint32_t data32;
+    #ifdef LAB3
+    sys_inb_counter++;
+    #endif
+    if (sys_inb(KBC_OUT_BUF, &data32) != OK) return 1;
+    *data = (uint8_t)data32;
+    return 0;
+}
+
+int kbc_write_cmd(uint8_t cmd) {
+    uint8_t status;
+    int attempts = 0;
+    
+    while (attempts < 3) {
+        if (kbc_read_status(&status) != 0) return 1;
+        
+        if (!(status & KBC_IBF)) {
+            if (sys_outb(KBC_CMD_REG, cmd) != OK) return 1;
+            return 0;
+        }
+        
+        attempts++;
+        tickdelay(micros_to_ticks(KBC_TIMEOUT));
+    }
+    return 1;
+}
+
+int kbc_write_data(uint8_t data) {
+    uint8_t status;
+    int attempts = 0;
+    
+    while (attempts < 3) {
+        if (kbc_read_status(&status) != 0) return 1;
+        
+        if (!(status & KBC_IBF)) {
+            if (sys_outb(KBC_IN_BUF, data) != OK) return 1;
+            return 0;
+        }
+        
+        attempts++;
+        tickdelay(micros_to_ticks(KBC_TIMEOUT));
+    }
+    return 1;
+}
+
+// Middle Layer: KBC command protocol
+int kbc_read_cmd_byte(uint8_t *cmd) {
+    if (kbc_write_cmd(KBC_READ_CMD) != 0) return 1;
+    if (kbc_read_data(cmd) != 0) return 1;
+    return 0;
+}
+
+int kbc_write_cmd_byte(uint8_t cmd) {
+    if (kbc_write_cmd(KBC_WRITE_CMD) != 0) return 1;
+    if (kbc_write_data(cmd) != 0) return 1;
+    return 0;
+}
+
+// Top Layer: High-level KBC operations
+int(keyboard_re_enable_int)() {
+    uint8_t cmd;
+    if (kbc_read_cmd_byte(&cmd) != 0) return 1;
+    cmd |= KBC_ENABLE_INT;
+    if (kbc_write_cmd_byte(cmd) != 0) return 1;
+    return 0;
+}
 
 int read_byte() {
-    uint8_t status = 0;
-    uint8_t data = 0;
-    uint32_t status_32, data_32;
-    sys_inb_counter++;
-    sys_inb(KBC_STATUS_REG, &status_32);
-
-    status = (uint8_t) status_32; // Convert 32-bit to 8-bit
+    uint8_t status, data;
+    
+    if (kbc_read_status(&status) != 0) return 1;
 
     if (status & KBC_OUT_BUF_FULL) {
         if (status & (KBC_PARITY_ERROR | KBC_TIMEOUT_ERROR)) {
             return 1; 
         }
 
-        sys_inb(KBC_OUT_BUF, &data_32);
-        data = (uint8_t) data_32; // Convert 32-bit to 8-bit
+        if (kbc_read_data(&data) != 0) return 1;
 
         if (data == 0xE0) { 
             has_e0 = true; 
@@ -39,31 +121,30 @@ int read_byte() {
         } else {
             scancode = data; 
         }
-        sys_inb_counter++;
+        return 0;
     }
-    return 0;
+    return 1;
 }
-
 
 void (kbc_ih)() {
     read_byte();
 }
-/*
+
 int(keyboard_subscribe_int)(uint8_t *bit_no) {
     int policy = IRQ_REENABLE | IRQ_EXCLUSIVE;
     if (sys_irqsetpolicy(1, policy, &keyboard_hook_id) != OK) {
-      printf("Error setting timer interrupt policy\n");
-      return -1;
+        printf("Error setting keyboard interrupt policy\n");
+        return 1;
     }
     *bit_no = (uint8_t)keyboard_hook_id;
     return 0;
 }
 
 int(keyboard_unsubscribe_int)() {
-  if (sys_irqrmpolicy(&keyboard_hook_id) != OK) {
-    printf("Error removing timer interrupt policy\n");
-    return -1;
-  }
+    if (sys_irqrmpolicy(&keyboard_hook_id) != OK) {
+        printf("Error removing keyboard interrupt policy\n");
+        return 1;
+    }
     return 0;
 }
-*/
+
