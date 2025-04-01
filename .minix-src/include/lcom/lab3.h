@@ -71,3 +71,7 @@ int (kbd_print_scancode)(bool make, uint8_t size, uint8_t *bytes);
  * @return Return 0 upon success and non-zero otherwise
  */
 int (kbd_print_no_sysinb)(uint32_t cnt);
+
+int keyboard_subscribe_int(uint8_t *bit_no);  // Note: Takes a pointer!
+int keyboard_unsubscribe_int();
+int sys_inb_count(port_t port, uint32_t *byte);
