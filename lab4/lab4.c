@@ -150,13 +150,98 @@ int (mouse_test_async)(uint8_t idle_time) {
 }
 
 int (mouse_test_gesture)(uint8_t x_len, uint8_t tolerance) {
-    /* To be completed */
-    printf("%s: under construction\n", __func__);
-    return 1;
+    enum { INIT, DRAW_UP, VERTEX, DRAW_DOWN, DONE } state = INIT;
+    int16_t x_drawn = 0, y_drawn = 0;
+    uint8_t bit_no=2;
+    int rq = BIT(bit_no);
+    if (mouse_send_cmd_with_ack(MOUSE_ENABLE_DATA_REPORT) != 0) return 1;
+    if (mouse_subscribe(&bit_no) != 0) return 1;
+  
+    int ipc_status, r;
+    message msg;
+    uint8_t packet_bytes[3];
+    uint8_t byte_idx = 0;
+
+    while (state != DONE) {
+        if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) {
+            printf("driver_receive failed with: %d\n", r);
+            continue;
+        }
+        if (is_ipc_notify(ipc_status)) {
+            switch (_ENDPOINT_P(msg.m_source)) {
+                case HARDWARE:
+                    if (msg.m_notify.interrupts & rq) {
+                        mouse_ih();
+                        if (mouse_error) break;
+                        uint8_t b = mouse_byte;
+                        if (byte_idx == 0 && !(b & BIT(3))) break; // sync: first byte must have bit 3 set
+                        packet_bytes[byte_idx++] = b;
+                        if (byte_idx == 3) {
+                            struct packet pp;
+                            process_packet(&pp, packet_bytes);
+                            mouse_print_packet(&pp);
+
+                            int16_t dx = pp.delta_x, dy = pp.delta_y;
+
+                            switch (state) {
+                                case INIT:
+                                    if (pp.lb && !pp.rb && !pp.mb) {
+                                        state = DRAW_UP;
+                                        x_drawn = 0; y_drawn = 0;
+                                    }
+                                    break;
+                                case DRAW_UP:
+                                    if (pp.lb && !pp.rb && !pp.mb) {
+                                        if (dx < -tolerance || dy < -tolerance) { state = INIT; break; }
+                                        x_drawn += dx;
+                                        y_drawn += dy;
+                                    } else if (!pp.lb && !pp.rb && !pp.mb) {
+                                        if (abs(x_drawn) >= x_len && abs(y_drawn) >= x_len && abs(y_drawn) > abs(x_drawn) && y_drawn > 0) {
+                                            state = VERTEX;
+                                        } else {
+                                            state = INIT;
+                                        }
+                                    } else {
+                                        state = INIT;
+                                    }
+                                    break;
+                                case VERTEX:
+                                    if (abs(dx) > tolerance || abs(dy) > tolerance) { state = INIT; break; }
+                                    if (pp.rb && !pp.lb && !pp.mb) {
+                                        state = DRAW_DOWN;
+                                        x_drawn = 0; y_drawn = 0;
+                                    } else if (pp.lb || pp.mb) {
+                                        state = INIT;
+                                    }
+                                    break;
+                                case DRAW_DOWN:
+                                    if (pp.rb && !pp.lb && !pp.mb) {
+                                        if (dx < -tolerance || dy > tolerance) { state = INIT; break; }
+                                        x_drawn += dx;
+                                        y_drawn += dy;
+                                    } else if (!pp.lb && !pp.rb && !pp.mb) {
+                                        if (abs(x_drawn) >= x_len && abs(y_drawn) >= x_len && abs(y_drawn) > abs(x_drawn) && y_drawn < 0) {
+                                            state = DONE;
+                                        } else {
+                                            state = INIT;
+                                        }
+                                    } else {
+                                        state = INIT;
+                                    }
+                                    break;
+                                default: break;
+                            }
+                            byte_idx = 0;
+                        }
+                    }
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+    if (mouse_send_cmd_with_ack(MOUSE_DISABLE_DATA_REPORT) != 0) return 1;
+    mouse_unsubscribe();
+    return 0;
 }
 
-int (mouse_test_remote)(uint16_t period, uint8_t cnt) {
-    /* This year you need not implement this. */
-    printf("%s(%u, %u): under construction\n", __func__, period, cnt);
-    return 1;
-}
