@@ -46,12 +46,12 @@ int(timer_test_int)(uint8_t time) {
   int r;
   int ipc_status;
   message msg;
-  
+  int irq_set = BIT(bit_no);
   if (timer_subscribe_int(&bit_no) != 0) {
       return 1;
   }
 
-  int irq_set = BIT(bit_no);
+  
   
   while (time>0) {
       if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) {

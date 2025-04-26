@@ -21,6 +21,10 @@
 #define KBC_READ_CMD   0x20
 #define KBC_WRITE_CMD  0x60
 #define KBC_ENABLE_INT BIT(0)
+#define WRITE_BYTE_TO_MOUSE 0xD4
+#define MOUSE_ENABLE_DATA_REPORT 0xF4
+#define MOUSE_DISABLE_DATA_REPORT 0xF5
+#define MOUSE_ACK 0xFA
 
 // Timeouts
 #define KBC_TIMEOUT    20000
