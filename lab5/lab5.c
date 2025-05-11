@@ -249,7 +249,14 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
     }
 
     //draw the pixmap
-
+    for (uint32_t imgRow = 0; imgRow < img.height; imgRow++){
+        for (uint32_t imgCol = 0; imgCol < img.width; imgCol++){
+            uint32_t idx = imgRow * img.width + imgCol;
+            uint8_t color = pixmap[idx];
+            vg_set_pixel(x + col, y + row, color);
+        }
+    }
+    
     // HW interrupt sys notifcations
     int ipcStatus;
     message msg;
@@ -288,7 +295,7 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
 
     //unload used memory
     free(pixmap);
-    
+
     //retrun to text mode
     if (vg_exit() != 0){
         printf ("error returning to text mode");
