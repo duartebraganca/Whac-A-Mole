@@ -240,7 +240,10 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
 
     
     // init video mode 0x105
-
+    if (vg_init(0x105) == NULL){
+        printf ("error init video mode\n");
+        return 1;
+    }
     //load xpm onto pixmap buffer with dimensions 
 
     //draw the pixmap
