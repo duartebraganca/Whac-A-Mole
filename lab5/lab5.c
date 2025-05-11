@@ -6,6 +6,8 @@
 #include <stdint.h>
 #include <stdio.h>
 
+#include "xpm.h"
+
 // Any header files included below this line should have been created by you
 
 #include "video_gr.h"
@@ -151,20 +153,8 @@ int(video_test_pattern)(uint16_t mode, uint8_t no_rectangles, uint32_t first, ui
             }
 
             // Draw the rectangle
-            if (vg_draw_rectangle(col * rect_width, row * rect_height, rect_width, rect_height, color) != 0) {
-                vg_exit();
-                return 1;
-            }
-        }
-    }
+            if (vg_draw_rectangle(col * rect_width, 
 
-    // Draw black stripes if needed
-    // Right stripe
-    if (h_res % no_rectangles != 0) {
-        uint16_t stripe_width = h_res - (no_rectangles * rect_width);
-        if (vg_draw_rectangle(no_rectangles * rect_width, 0, stripe_width, v_res, 0) != 0) {
-            vg_exit();
-            return 1;
         }
     }
 
@@ -219,10 +209,25 @@ int(video_test_pattern)(uint16_t mode, uint8_t no_rectangles, uint32_t first, ui
 }
 
 int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
-  /* To be completed */
-  printf("%s(%8p, %u, %u): under construction\n", __func__, xpm, x, y);
 
-  return 1;
+    // init video mode 0x105
+
+    //load xpm onto pixmap buffer with dimensions 
+
+    //draw the pixmap
+
+    // sub kbc interrupts
+
+    // while ESC key not released
+        // track if esc key is being pressed
+
+    //unsub kbc interrupts
+
+    //unload used memory
+
+    //retrun to text mode
+
+  return 0;
 }
 
 int(video_test_move)(xpm_map_t xpm, uint16_t xi, uint16_t yi, uint16_t xf, uint16_t yf,
