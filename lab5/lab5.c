@@ -129,7 +129,36 @@ int(video_test_pattern)(uint16_t mode, uint8_t no_rectangles, uint32_t first, ui
 
     // Draw the pattern
     for (int row = 0; row < no_rectangles; row++) {
-        for (int col = 0; col < no_rectangles; col++) {
+        for (int col = 0; col < no_rectangles// Wait for ESC key
+    int ipc_status;
+    message msg;
+    while (1) {
+        if (driver_receive(ANY, &msg, &ipc_status) != 0) {
+            continue;
+        }
+        if (is_ipc_notify(ipc_status)) {
+            switch (_ENDPOINT_P(msg.m_source)) {
+                case HARDWARE:
+                    if (msg.m_notify.interrupts & kbd_irq) {
+                        kbc_ih();
+                        if (scancode == 0x81) { // ESC key break code
+                            // Unsubscribe from keyboard interrupts
+                            if (keyboard_unsubscribe_int() != 0) {
+                                return 1;
+                            }
+                            // Return to text mode
+                            if (vg_exit() != 0) {
+                                return 1;
+                            }
+                            return 0;
+                        }
+                    }
+                    break;
+                default:
+                    break;
+            }
+        }
+    }; col++) {
             uint32_t color;
             
             if (vmi.MemoryModel == 0x04) { // Indexed color mode
@@ -224,7 +253,34 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
     }
 
     // while ESC key not released
-        // track if esc key is being pressed
+   // (reusei codigo da leonor da funcao anterior)
+    while (1) {
+        if (driver_receive(ANY, &msg, &ipc_status) != 0) {
+            continue;
+        }
+        if (is_ipc_notify(ipc_status)) {
+            switch (_ENDPOINT_P(msg.m_source)) {
+                case HARDWARE:
+                    if (msg.m_notify.interrupts & kbd_irq) {
+                        kbc_ih();
+                        if (scancode == 0x81) { // ESC key break code
+                            // Unsubscribe from keyboard interrupts
+                            if (keyboard_unsubscribe_int() != 0) {
+                                return 1;
+                            }
+                            // Return to text mode
+                            if (vg_exit() != 0) {
+                                return 1;
+                            }
+                            return 0;
+                        }
+                    }
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
 
     //unsub kbd interrupts
     if (keyboard_unsubscribe_int(&kbdIRQSet) != 0) {
