@@ -152,15 +152,7 @@ int(video_test_pattern)(uint16_t mode, uint8_t no_rectangles, uint32_t first, ui
                        (b << vmi.BlueFieldPosition);
             }
 
-            // Draw the rectangle
-            if (vg_draw_rectangle(col * rect_width, 
-
-        }
-    }
-
-    // Bottom stripe
-    if (v_res % no_rectangles != 0) {
-        uint16_t stripe_height = v_res - (no_rectangles * rect_height);
+            // Draw the rectangleipc
         if (vg_draw_rectangle(0, no_rectangles * rect_height, h_res, stripe_height, 0) != 0) {
             vg_exit();
             return 1;
@@ -208,8 +200,16 @@ int(video_test_pattern)(uint16_t mode, uint8_t no_rectangles, uint32_t first, ui
     }
 }
 
+//                 (wich xpm to load, x coords to draw it, y coords to draw it)
 int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
+    
+    // HW interrupt sys notifcations
+    int ipcStatus;
+    message msg;
+    uint8_t kbdIRQSet;
 
+
+    
     // init video mode 0x105
 
     //load xpm onto pixmap buffer with dimensions 
@@ -217,11 +217,16 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
     //draw the pixmap
 
     // sub kbc interrupts
+    if (kbd_subscribe_int(&kbdIRQSet) != 0){
+        printf("error trying to sub kbd \n");
+        vg_exit();
+        return 1;
+    }
 
     // while ESC key not released
         // track if esc key is being pressed
 
-    //unsub kbc interrupts
+    //unsub kbd interrupts
 
     //unload used memory
 
