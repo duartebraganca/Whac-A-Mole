@@ -232,22 +232,21 @@ int(video_test_pattern)(uint16_t mode, uint8_t no_rectangles, uint32_t first, ui
 //                 (wich xpm to load, x coords to draw it, y coords to draw it)
 int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
     
-    // HW interrupt sys notifcations
-    int ipcStatus;
-    message msg;
-    uint8_t kbdIRQSet;
-
-
-    
     // init video mode 0x105
     if (vg_init(0x105) == NULL){
         printf ("error init video mode\n");
         return 1;
     }
+
     //load xpm onto pixmap buffer with dimensions 
 
     //draw the pixmap
 
+    // HW interrupt sys notifcations
+    int ipcStatus;
+    message msg;
+    uint8_t kbdIRQSet;
+    
     // sub kbc interrupts
     if (kbd_subscribe_int(&kbdIRQSet) != 0){
         printf("error trying to sub kbd \n");
@@ -282,6 +281,10 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
     //unload used memory
 
     //retrun to text mode
+    if (vg_exit() != 0){
+        printf ("error returning to text mode");
+        return 1;
+    }
 
   return 0;
 }
