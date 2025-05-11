@@ -238,7 +238,15 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
         return 1;
     }
 
+    uint8_t* pixmap;
+    xpm_image_t img;
+
     //load xpm onto pixmap buffer with dimensions 
+    pixmap = load_xpm(xpm , XPM_INDEXED , &img)
+    if (pixmap == NULL){
+        printf ("error loading xpm onto pixmap \n");
+        return 1;
+    }
 
     //draw the pixmap
 
@@ -246,7 +254,7 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
     int ipcStatus;
     message msg;
     uint8_t kbdIRQSet;
-    
+
     // sub kbc interrupts
     if (kbd_subscribe_int(&kbdIRQSet) != 0){
         printf("error trying to sub kbd \n");
@@ -279,7 +287,8 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
     }
 
     //unload used memory
-
+    free(pixmap);
+    
     //retrun to text mode
     if (vg_exit() != 0){
         printf ("error returning to text mode");
