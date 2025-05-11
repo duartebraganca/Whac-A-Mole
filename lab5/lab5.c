@@ -253,31 +253,19 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
     }
 
     // while ESC key not released
-   // (reusei codigo da leonor da funcao anterior)
-    while (1) {
+   // (reusei codigo da leonor da funcao anterior, com alteracoes)
+   bool escKeyPressed = true;
+    while (escKeyPressed) {
         if (driver_receive(ANY, &msg, &ipc_status) != 0) {
             continue;
         }
         if (is_ipc_notify(ipc_status)) {
-            switch (_ENDPOINT_P(msg.m_source)) {
-                case HARDWARE:
-                    if (msg.m_notify.interrupts & kbd_irq) {
-                        kbc_ih();
-                        if (scancode == 0x81) { // ESC key break code
-                            // Unsubscribe from keyboard interrupts
-                            if (keyboard_unsubscribe_int() != 0) {
-                                return 1;
-                            }
-                            // Return to text mode
-                            if (vg_exit() != 0) {
-                                return 1;
-                            }
-                            return 0;
-                        }
-                    }
-                    break;
-                default:
-                    break;
+            if (msg.m_notify.interrupts & kbdIRQSet) {
+                uint8_t scancode;
+                // esc key was released
+                if (kbd_read_code(&scancode)==0 && scancode == 0x81){
+                    escKeyPressed = false;
+                }
             }
         }
     }
