@@ -227,6 +227,10 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
         // track if esc key is being pressed
 
     //unsub kbd interrupts
+    if (keyboard_unsubscribe_int(&kbdIRQSet) != 0) {
+        printf("error trying to unsub kbd \n");
+        // eu acho que é tasse continuar invés de retornar erro
+    }
 
     //unload used memory
 
