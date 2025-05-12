@@ -2,16 +2,15 @@
 #include <lcom/lcf.h>
 
 #include <lcom/lab5.h>
-
+#include <lcom/xpm.h>
 #include <stdint.h>
 #include <stdio.h>
-
-#include "xpm.h"
 
 // Any header files included below this line should have been created by you
 
 #include "video_gr.h"
 #include "keyboard.h"
+
 
 int main(int argc, char *argv[]) {
   // sets the language of LCF messages (can be either EN-US or PT-PT)
@@ -129,36 +128,7 @@ int(video_test_pattern)(uint16_t mode, uint8_t no_rectangles, uint32_t first, ui
 
     // Draw the pattern
     for (int row = 0; row < no_rectangles; row++) {
-        for (int col = 0; col < no_rectangles// Wait for ESC key
-    int ipc_status;
-    message msg;
-    while (1) {
-        if (driver_receive(ANY, &msg, &ipc_status) != 0) {
-            continue;
-        }
-        if (is_ipc_notify(ipc_status)) {
-            switch (_ENDPOINT_P(msg.m_source)) {
-                case HARDWARE:
-                    if (msg.m_notify.interrupts & kbd_irq) {
-                        kbc_ih();
-                        if (scancode == 0x81) { // ESC key break code
-                            // Unsubscribe from keyboard interrupts
-                            if (keyboard_unsubscribe_int() != 0) {
-                                return 1;
-                            }
-                            // Return to text mode
-                            if (vg_exit() != 0) {
-                                return 1;
-                            }
-                            return 0;
-                        }
-                    }
-                    break;
-                default:
-                    break;
-            }
-        }
-    }; col++) {
+        for (int col = 0; col < no_rectangles; col++) {
             uint32_t color;
             
             if (vmi.MemoryModel == 0x04) { // Indexed color mode
@@ -181,7 +151,27 @@ int(video_test_pattern)(uint16_t mode, uint8_t no_rectangles, uint32_t first, ui
                        (b << vmi.BlueFieldPosition);
             }
 
-            // Draw the rectangleipc
+            // Draw the rectangleXPM_5_6_5
+            if (vg_draw_rectangle(col * rect_width, row * rect_height, rect_width, rect_height, color) != 0) {
+                vg_exit();
+                return 1;
+            }
+        }
+    }
+
+    // Draw black stripes if needed
+    // Right stripe
+    if (h_res % no_rectangles != 0) {
+        uint16_t stripe_width = h_res - (no_rectangles * rect_width);
+        if (vg_draw_rectangle(no_rectangles * rect_width, 0, stripe_width, v_res, 0) != 0) {
+            vg_exit();
+            return 1;
+        }
+    }
+
+    // Bottom stripe
+    if (v_res % no_rectangles != 0) {
+        uint16_t stripe_height = v_res - (no_rectangles * rect_height);
         if (vg_draw_rectangle(0, no_rectangles * rect_height, h_res, stripe_height, 0) != 0) {
             vg_exit();
             return 1;
@@ -229,7 +219,6 @@ int(video_test_pattern)(uint16_t mode, uint8_t no_rectangles, uint32_t first, ui
     }
 }
 
-//                 (wich xpm to load, x coords to draw it, y coords to draw it)
 int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
     
     // init video mode 0x105
@@ -240,9 +229,10 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
 
     uint8_t* pixmap;
     xpm_image_t img;
+    enum xpm_image_type type = XPM_5_6_5;
 
     //load xpm onto pixmap buffer with dimensions 
-    pixmap = load_xpm(xpm , XPM_INDEXED , &img)
+    pixmap = load_xpm(xpm , type , &img);
     if (pixmap == NULL){
         printf ("error loading xpm onto pixmap \n");
         return 1;
@@ -253,17 +243,17 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
         for (uint32_t imgCol = 0; imgCol < img.width; imgCol++){
             uint32_t idx = imgRow * img.width + imgCol;
             uint8_t color = pixmap[idx];
-            vg_set_pixel(x + col, y + row, color);
+            vg_set_pixel(x + imgCol, y + imgRow, color);
         }
     }
-    
+
     // HW interrupt sys notifcations
     int ipcStatus;
     message msg;
     uint8_t kbdIRQSet;
 
     // sub kbc interrupts
-    if (kbd_subscribe_int(&kbdIRQSet) != 0){
+    if (keyboard_subscribe_int(&kbdIRQSet) != 0){
         printf("error trying to sub kbd \n");
         vg_exit();
         return 1;
@@ -273,14 +263,14 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
    // (reusei codigo da leonor da funcao anterior, com alteracoes)
    bool escKeyPressed = true;
     while (escKeyPressed) {
-        if (driver_receive(ANY, &msg, &ipc_status) != 0) {
+        if (driver_receive(ANY, &msg, &ipcStatus) != 0) {
             continue;
         }
-        if (is_ipc_notify(ipc_status)) {
+        if (is_ipc_notify(ipcStatus)) {
             if (msg.m_notify.interrupts & kbdIRQSet) {
-                uint8_t scancode;
                 // esc key was released
-                if (kbd_read_code(&scancode)==0 && scancode == 0x81){
+                kbc_ih();
+                if (scancode == 0x81) {
                     escKeyPressed = false;
                 }
             }
@@ -292,9 +282,6 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
         printf("error trying to unsub kbd \n");
         // eu acho que é tasse continuar invés de retornar erro
     }
-
-    //unload used memory
-    free(pixmap);
 
     //retrun to text mode
     if (vg_exit() != 0){
