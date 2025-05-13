@@ -25,19 +25,15 @@ int (kbc_read_scancode)(uint8_t *scancode) {
     int attempts = 0;
 
     while (attempts < MAX_ATTEMPTS) {
-        // Read status register
         if (kbc_read_status(&status) != 0) {
             return 1;
         }
 
-        // Check if output buffer is full and data is from keyboard
         if ((status & KBC_OUT_BUF_FULL) && !(status & KBC_AUX)) {
-            // Read scancode from output buffer
             if (kbc_read_data(scancode) != 0) {
                 return 1;
             }
 
-            // Check for errors
             if (status & (KBC_TIMEOUT_ERROR | KBC_PARITY_ERROR)) {
                 return 1;
             }
@@ -45,10 +41,9 @@ int (kbc_read_scancode)(uint8_t *scancode) {
             return 0;
         }
 
-        // Small delay to prevent CPU hogging
         tickdelay(micros_to_ticks(KBC_TIMEOUT));
         attempts++;
     }
 
-    return 1; // Timeout
+    return 1; 
 } 
