@@ -1,0 +1,5 @@
+error - description
+001 - error initializing video graphics mode
+002 - error subscribing mouse interrupts
+003 - error subscribing kbd interrupts
+004 - error subscribing timer interrupts
