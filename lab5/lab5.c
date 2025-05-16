@@ -232,7 +232,7 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
     enum xpm_image_type type = XPM_5_6_5;
 
     //load xpm onto pixmap buffer with dimensions 
-    pixmap = load_xpm(xpm , type , &img);
+    pixmap = xpm_load(xpm , type , &img);
     if (pixmap == NULL){
         printf ("error loading xpm onto pixmap \n");
         return 1;
@@ -243,7 +243,7 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
         for (uint32_t imgCol = 0; imgCol < img.width; imgCol++){
             uint32_t idx = imgRow * img.width + imgCol;
             uint8_t color = pixmap[idx];
-            vg_set_pixel(x + imgCol, y + imgRow, color);
+            vg_draw_hline(x + imgCol, y + imgRow, color);
         }
     }
 

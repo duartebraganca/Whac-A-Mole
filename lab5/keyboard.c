@@ -14,7 +14,7 @@
 
 bool has_e0 = false;
 uint8_t scancode = 0;
-static int keyboard_hook_id = 1;  // Hook ID for keyboard interrupts
+static int keyboard_hook_id = 1; 
 
 #ifdef LAB3
 int sys_inb_counter = 0;
