@@ -39,13 +39,11 @@ extern bool mouse_error;
 extern uint8_t mouse_byte;
 
 int (mouse_test_packet)(uint32_t cnt) {
-    printf("arriba\n");
     if (cnt == 0) return 0;
-    uint8_t bit_no=2;
-    int rq = BIT(bit_no);
+    uint8_t bit_no;
     if (mouse_send_cmd_with_ack(MOUSE_ENABLE_DATA_REPORT) != 0) return 1;
     if (mouse_subscribe(&bit_no) != 0) return 1;
-    
+    int rq = BIT(bit_no);
 
     int ipc_status, r;
     message msg;
@@ -92,10 +90,9 @@ int (mouse_test_packet)(uint32_t cnt) {
 
 int (mouse_test_async)(uint8_t idle_time) {
     if (idle_time == 0) return 0;
-    uint8_t mouse_bit_no=2, timer_bit_no=0;
+    uint8_t mouse_bit_no;
+    uint8_t timer_bit_no;
     int mouse_rq, timer_rq;
-    mouse_rq = BIT(mouse_bit_no);
-    timer_rq = BIT(timer_bit_no);
     if (mouse_send_cmd_with_ack(MOUSE_ENABLE_DATA_REPORT) != 0) return 1;
     if (mouse_subscribe(&mouse_bit_no) != 0) return 1;
     
@@ -103,7 +100,9 @@ int (mouse_test_async)(uint8_t idle_time) {
         mouse_unsubscribe();
         return 1;
     }
-    
+
+    mouse_rq = BIT(mouse_bit_no);
+    timer_rq = BIT(timer_bit_no);
 
     extern unsigned int timer_counter;
     timer_counter = 0;
@@ -152,11 +151,11 @@ int (mouse_test_async)(uint8_t idle_time) {
 int (mouse_test_gesture)(uint8_t x_len, uint8_t tolerance) {
     enum { INIT, DRAW_UP, VERTEX, DRAW_DOWN, DONE } state = INIT;
     int16_t x_drawn = 0, y_drawn = 0;
-    uint8_t bit_no=2;
-    int rq = BIT(bit_no);
+    uint8_t bit_no;
     if (mouse_send_cmd_with_ack(MOUSE_ENABLE_DATA_REPORT) != 0) return 1;
     if (mouse_subscribe(&bit_no) != 0) return 1;
-  
+    int rq = BIT(bit_no);
+
     int ipc_status, r;
     message msg;
     uint8_t packet_bytes[3];

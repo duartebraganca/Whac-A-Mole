@@ -41,18 +41,17 @@ extern uint16_t v_res;
 int(video_test_init)(uint16_t mode, uint8_t delay) {
   // Initialize video mode
   if (vg_init(mode) == NULL) {
-    return 1; // Return error if initialization fails
+    return 1;
   }
 
-  // Wait for specified delay
   sleep(delay);
 
   // Return to text mode
   if (vg_exit() != 0) {
-    return 1; // Return error if exit fails
+    return 1;
   }
 
-  return 0; // Success
+  return 0;
 }
 
 int(video_test_rectangle)(uint16_t mode, uint16_t x, uint16_t y,
@@ -69,12 +68,11 @@ int(video_test_rectangle)(uint16_t mode, uint16_t x, uint16_t y,
         }
     }
 
-    // Subscribe to keyboard interrupts
-    uint8_t bit_no = 1;
-    int kbd_irq = BIT(bit_no);
+    uint8_t bit_no;
     if (keyboard_subscribe_int(&bit_no) != 0) {
         return 1;
     }
+    int kbd_irq = BIT(bit_no);
 
     // Wait for ESC key
     int ipc_status;
@@ -88,8 +86,7 @@ int(video_test_rectangle)(uint16_t mode, uint16_t x, uint16_t y,
                 case HARDWARE:
                     if (msg.m_notify.interrupts & kbd_irq) {
                         kbc_ih();
-                        if (scancode == 0x81) { // ESC key break code
-                            // Unsubscribe from keyboard interrupts
+                        if (scancode == 0x81) {
                             if (keyboard_unsubscribe_int() != 0) {
                                 return 1;
                             }
@@ -177,7 +174,6 @@ int(video_test_pattern)(uint16_t mode, uint8_t no_rectangles, uint32_t first, ui
         }
     }
 
-    // Subscribe to keyboard interrupts
     uint8_t bit_no = 1;
     int kbd_irq = BIT(bit_no);
     if (keyboard_subscribe_int(&bit_no) != 0) {
@@ -197,8 +193,7 @@ int(video_test_pattern)(uint16_t mode, uint8_t no_rectangles, uint32_t first, ui
                 case HARDWARE:
                     if (msg.m_notify.interrupts & kbd_irq) {
                         kbc_ih();
-                        if (scancode == 0x81) { // ESC key break code
-                            // Unsubscribe from keyboard interrupts
+                        if (scancode == 0x81) { 
                             if (keyboard_unsubscribe_int() != 0) {
                                 vg_exit();
                                 return 1;

@@ -42,15 +42,14 @@ int(timer_test_read_config)(uint8_t timer, enum timer_status_field field) {
 //}
 
 int(timer_test_int)(uint8_t time) {
-  uint8_t bit_no = 0;
+  uint8_t bit_no;
   int r;
   int ipc_status;
   message msg;
-  int irq_set = BIT(bit_no);
   if (timer_subscribe_int(&bit_no) != 0) {
       return 1;
   }
-
+  int irq_set = BIT(bit_no);
   
   
   while (time>0) {

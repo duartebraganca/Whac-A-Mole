@@ -10,7 +10,7 @@
 #include "i8042.h"
 #include "mouse.h"
 
-static int mouse_hook_id = 2;
+static int mouse_hook_id = 12;
 uint8_t mouse_byte = 0;
 bool mouse_error = false;
 
@@ -45,11 +45,11 @@ void (mouse_ih)(){
 
 int mouse_subscribe(uint8_t *bit_no) {
     int policy = IRQ_REENABLE | IRQ_EXCLUSIVE;
-    if (sys_irqsetpolicy(12, policy, &mouse_hook_id) != OK) {
+    if (sys_irqsetpolicy(IRQ12_MOUSE, policy, &mouse_hook_id) != OK) {
         printf("[mouse_subscribe] Error setting mouse interrupt policy\n");
         return 1;
     }
-    *bit_no = (uint8_t)mouse_hook_id;
+    *bit_no = IRQ12_MOUSE;
     return 0;
 }
 

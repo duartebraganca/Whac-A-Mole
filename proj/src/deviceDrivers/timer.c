@@ -63,7 +63,7 @@ int (timer_subscribe_int)(uint8_t *bit_no) {
     printf("Error setting timer interrupt policy\n");
     return -1;
 }
-*bit_no = (uint8_t)timer_hook_id;
+*bit_no = TIMER0_IRQ;
 return 0;
 }
 
