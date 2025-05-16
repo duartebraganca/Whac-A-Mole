@@ -227,10 +227,96 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
 
 int(video_test_move)(xpm_map_t xpm, uint16_t xi, uint16_t yi, uint16_t xf, uint16_t yf,
                      int16_t speed, uint8_t fr_rate) {
-  /* To be completed */
-  printf("%s(%8p, %u, %u, %u, %u, %d, %u): under construction\n",
-         __func__, xpm, xi, yi, xf, yf, speed, fr_rate);
 
-  return 1;
+    uint8_t timer_irq, kbc_irq;
+
+    if (timer_subscribe_int(&timer_irq)!= 0) {
+        return 1;
+    }
+
+    if (keyboard_subscribe_int(&irq_set_keyboard) != 0) {
+        return 1;
+    }
+
+    if (vg_init(INDEXED_COLOR) == NULL) {
+        return 1;
+    }
+
+    xpm_image_t img;
+    uint8_t *sprite_data = xpm_load(xpm, XPM_INDEXED, &img);
+
+    Sprite *sprite = create_sprite(sprite_data, img.width, img.height, xi, yi, 0, 0);
+
+    bool horizontal = (yi == yf), vertical = (xi == xf);
+        //either horizontal or vertical movement
+        if (!horizontal && !vertical) {
+            vg_exit();
+            destroy_sprite(sprite);
+            return 1;
+        }
+
+    int remaining_steps = horizontal ? abs(xf - xi) : abs(yf - yi);
+    int frame_interval = sys_hz() / fr_rate;
+    int frame_tick = 0;
+
+    int dx = 0, dy = 0;
+    if (horizontal) dx = (xf > xi) ? 1 : -1;
+    if (vertical) dy = (yf > yi) ? 1 : -1;
+
+    if (speed > 0) {
+        dx *= speed;
+        dy *= speed;
+    }
+
+    draw_sprite(sprite);
+
+  int ipc_status;
+  message msg;
+
+  while (scancode != ESC_BREAK_CODE) {
+    int r = driver_receive(ANY, &msg, &ipc_status);
+    if (r != 0) continue;
+
+    if (is_ipc_notify(ipc_status)) {
+        switch (_ENDPOINT_P(msg.m_source)) {
+
+        case HARDWARE:
+            if (msg.m_notify.interrupts & BIT(timer_irq)) {
+                timer_int_handler();
+            if (speed > 0) {
+                if (global_interrupt_counter % frame_interval == 0 && remaining_steps > 0) {
+                    clear_sprite(sprite);
+                    move_sprite(sprite, dx, dy);
+                    draw_sprite(sprite);
+                    remaining_steps -= speed;
+                if (remaining_steps < 0) remaining_steps = 0;
+                }
+            } else {
+                if (++frame_tick >= abs(speed) && remaining_steps > 0) {
+                    frame_tick = 0;
+                    clear_sprite(sprite);
+                    move_sprite(sprite, dx / abs(dx), dy / abs(dy));
+                    draw_sprite(sprite);
+                    remaining_steps--;
+                }
+            }
+            }
+
+            if (msg.m_notify.interrupts & BIT(kbd_irq)) {
+                kbc_ih();
+            if (status_error) return 1;
+            }
+
+            break;
+        }
+    }
+    }
+
+    destroy_sprite(sprite);
+    keyboard_unsubscribe_int();
+    timer_unsubscribe_int();
+    vg_exit();
+
+    return 0;
 }
 
