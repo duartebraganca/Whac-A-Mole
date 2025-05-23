@@ -132,11 +132,11 @@ void (kbc_ih)() {
 
 int(keyboard_subscribe_int)(uint8_t *bit_no) {
     int policy = IRQ_REENABLE | IRQ_EXCLUSIVE;
-    if (sys_irqsetpolicy(1, policy, &keyboard_hook_id) != OK) {
+    if (sys_irqsetpolicy(IRQ1_KEYBOARD, policy, &keyboard_hook_id) != OK) {
         printf("Error setting keyboard interrupt policy\n");
         return 1;
     }
-    *bit_no = (uint8_t)keyboard_hook_id;
+    *bit_no = IRQ1_KEYBOARD;
     return 0;
 }
 

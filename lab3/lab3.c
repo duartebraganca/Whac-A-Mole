@@ -44,14 +44,13 @@ int(kbd_test_scan)() {
   bool make = false;     // True for make codes, false for break codes
   bool esc_released = false;  // Set to true when ESC break code is detected
   int r;
-  uint8_t bit_no=1;
-  int rq = BIT(bit_no);
+  uint8_t bit_no;
 
-
-  // Subscribe to keyboard interrupts
   if (keyboard_subscribe_int(&bit_no) != 0) {
     return 1;
   }
+
+  int rq = BIT(bit_no);
 
   while (!esc_released) {
       int ipc_status;
@@ -84,7 +83,6 @@ int(kbd_test_scan)() {
       }
   }
 
-  // Unsubscribe from keyboard interrupts
   if (keyboard_unsubscribe_int() != 0) {
     return 1;
   }
@@ -124,7 +122,6 @@ int (kbd_test_poll)() {
       tickdelay(micros_to_ticks(20000)); // Prevent CPU overload
   }
 
-  // Re-enable keyboard interrupts before returning
   if (keyboard_re_enable_int() != 0) return 1;
 
   kbd_print_no_sysinb(sys_inb_counter);
@@ -137,22 +134,21 @@ int(kbd_test_timed_scan)(uint8_t n) {
   bool make = false;
   bool esc_released = false;
   int r;
-  uint8_t kbd_bit_no = 1;
-  uint8_t timer_bit_no = 0;
-  int kbd_irq = BIT(kbd_bit_no);
-  int timer_irq = BIT(timer_bit_no);
+  uint8_t kbd_bit_no;
+  uint8_t timer_bit_no;
 
-  // Subscribe to keyboard interrupts
   if (keyboard_subscribe_int(&kbd_bit_no) != 0) {
     return 1;
   }
 
-  // Subscribe to timer interrupts
   if (timer_subscribe_int(&timer_bit_no) != 0) {
     return 1;
   }
 
-  while (!esc_released && timer_counter < n * sys_hz()) {  // n seconds * 60 interrupts per second
+  int kbd_irq = BIT(kbd_bit_no);
+  int timer_irq = BIT(timer_bit_no);
+
+  while (!esc_released && timer_counter < n * sys_hz()) {  
     int ipc_status;
     message msg;
     

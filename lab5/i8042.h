@@ -7,6 +7,12 @@
 #define KBC_CMD_REG    0x64
 #define KBC_IN_BUF     0x60
 
+//IRQ LINE 
+
+#define IRQ12_MOUSE 12
+#define IRQ0_TIMER 0
+#define IRQ1_KEYBOARD 1
+
 // Status Register Bits
 #define KBC_OUT_BUF_FULL   BIT(0) 
 #define KBC_PARITY_ERROR   BIT(7) 
@@ -29,4 +35,4 @@
 // Timeouts
 #define KBC_TIMEOUT    20000
 
-#endif 
+#endif
