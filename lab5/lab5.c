@@ -220,9 +220,11 @@ int(video_test_pattern)(uint16_t mode, uint8_t no_rectangles, uint32_t first, ui
 }
 
 int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
-    
+
     // init video mode 0x105
-    if (vg_init(0x105) == NULL){
+
+    uint8_t* vram = vg_init(0x105);
+    if (vram == NULL){
         printf ("error init video mode\n");
         return 1;
     }
@@ -240,11 +242,9 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
 
     //draw the pixmap
     for (uint32_t imgRow = 0; imgRow < img.height; imgRow++){
-        for (uint32_t imgCol = 0; imgCol < img.width; imgCol++){
-            uint32_t idx = imgRow * img.width + imgCol;
-            uint8_t color = pixmap[idx];
-            vg_draw_hline(x + imgCol, y + imgRow, color);
-        }
+        uint8_t* rowStartVRAM = vram +  (y+ imgRow) * (x + h_res); 
+
+        memcpy(rowStartVRAM ,pixmap + imgRow * img.width, img.width);
     }
 
     // HW interrupt sys notifcations
