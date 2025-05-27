@@ -37,6 +37,10 @@ int main(int argc, char *argv[]) {
 
 int(proj_main_loop)(int argc, char* argv[]) {
     video_test_rectangle(0x105,100, 100, 200, 200, 0x01); 
+
+    if (user_selects_settings()) {
+        settings_menu();
+    }
    
     return 0;
 } 
