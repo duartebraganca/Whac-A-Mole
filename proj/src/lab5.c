@@ -175,10 +175,78 @@ int(video_test_pattern)(uint16_t mode, uint8_t no_rectangles, uint32_t first, ui
 }
 
 int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
-  /* To be completed */
-  printf("%s(%8p, %u, %u): under construction\n", __func__, xpm, x, y);
 
-  return 1;
+    // init video mode 0x105
+
+    uint8_t* vram = vg_init(0x105);
+    if (vram == NULL){
+        printf ("error init video mode\n");
+        return 1;
+    }
+
+    uint8_t* pixmap;
+    xpm_image_t img;
+    enum xpm_image_type type = XPM_INDEXED;
+
+    //load xpm onto pixmap buffer with dimensions 
+    pixmap = xpm_load(xpm , type , &img);
+    if (pixmap == NULL){
+        printf ("errado \n");
+        return 1;
+    }
+
+    //draw the pixmap
+    for (uint32_t imgRow = 0; imgRow < img.height; imgRow++){
+        uint8_t* rowStartVRAM = vram + (y + imgRow) * h_res + x; 
+        memcpy(rowStartVRAM, pixmap + imgRow * img.width, img.width);
+    }
+
+    
+    uint8_t bit_no;
+    if (keyboard_subscribe_int(&bit_no) != 0) {
+        vg_exit();
+        return 1;
+    }
+    int kbd_irq = BIT(bit_no);
+
+    // wait for esc key
+    int ipc_status;
+    message msg;
+    bool escKeyPressed = true;
+    while (escKeyPressed) {
+        if (driver_receive(ANY, &msg, &ipc_status) != 0) {
+            continue;
+        }
+        if (is_ipc_notify(ipc_status)) {
+            switch (_ENDPOINT_P(msg.m_source)) {
+                case HARDWARE:
+                    if (msg.m_notify.interrupts & kbd_irq) {
+                        // esc key was released
+                        kbc_ih();
+                        if (scancode == 0x81) {
+                            escKeyPressed = false;
+                    }
+                }
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+
+    //unsub kbd interrupts
+    if (keyboard_unsubscribe_int() != 0) {
+        printf("error trying to unsub kbd \n");
+        // eu acho que é tasse continuar invés de retornar erro
+    }
+
+    //retrun to text mode
+    if (vg_exit() != 0){
+        printf ("error returning to text mode");
+        return 1;
+    }
+
+  return 0;
 }
 
 int(video_test_move)(xpm_map_t xpm, uint16_t xi, uint16_t yi, uint16_t xf, uint16_t yf,
