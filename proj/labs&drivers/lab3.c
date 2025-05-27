@@ -6,6 +6,7 @@
 #include "keyboard.h"
 #include "timer.h"
 
+extern int sys_inb_counter;
 extern bool has_e0;
 extern uint8_t scancode;
 
@@ -13,6 +14,29 @@ extern uint8_t scancode;
 extern unsigned int timer_counter;
 
 
+int main(int argc, char *argv[]) {
+  // sets the language of LCF messages (can be either EN-US or PT-PT)
+  lcf_set_language("EN-US");
+
+  // enables to log function invocations that are being "wrapped" by LCF
+  // [comment this out if you don't want/need it]
+  lcf_trace_calls("/home/lcom/labs/lab3/trace.txt");
+
+  // enables to save the output of printf function calls on a file
+  // [comment this out if you don't want/need it]
+  lcf_log_output("/home/lcom/labs/lab3/output.txt");
+
+  // handles control over to LCF
+  // [LCF handles command line arguments and invokes the right function]
+  if (lcf_start(argc, argv))
+    return 1;
+
+  // LCF clean up tasks
+  // [must be the last statement before return]
+  lcf_cleanup();
+
+  return 0;
+}
 
 int(kbd_test_scan)() {
   uint8_t scancode_bytes[2]; // Stores bytes of the scancode (max 2 bytes)
@@ -63,6 +87,7 @@ int(kbd_test_scan)() {
     return 1;
   }
 
+  kbd_print_no_sysinb(sys_inb_counter);
   return 0;
 }
 
@@ -71,6 +96,7 @@ int (kbd_test_poll)() {
   uint8_t scancode_size = 0;
   bool make = false;
   bool esc_released = false;
+  sys_inb_counter = 0; // Reset counter
 
   while (!esc_released) {
       if (read_byte() == 0) {  // Successfully read a byte
@@ -98,6 +124,7 @@ int (kbd_test_poll)() {
 
   if (keyboard_re_enable_int() != 0) return 1;
 
+  kbd_print_no_sysinb(sys_inb_counter);
   return 0;
 }
 
@@ -169,5 +196,6 @@ int(kbd_test_timed_scan)(uint8_t n) {
     return 1;
   }
 
+  kbd_print_no_sysinb(sys_inb_counter);
   return 0;
 }

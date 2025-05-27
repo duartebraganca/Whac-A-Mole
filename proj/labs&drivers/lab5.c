@@ -15,6 +15,30 @@
 extern unsigned h_res;        
 extern unsigned v_res;         
 
+int main(int argc, char *argv[]) {
+  // sets the language of LCF messages (can be either EN-US or PT-PT)
+  lcf_set_language("EN-US");
+
+  // enables to log function invocations that are being "wrapped" by LCF
+  // [comment this out if you don't want/need it]
+  lcf_trace_calls("/home/lcom/labs/proj/trace.txt");
+
+  // enables to save the output of printf function calls on a file
+  // [comment this out if you don't want/need it]
+  lcf_log_output("/home/lcom/labs/proj/output.txt");
+
+  // handles control over to LCF
+  // [LCF handles command line arguments and invokes the right function]
+  if (lcf_start(argc, argv))
+    return 1;
+
+  // LCF clean up tasks
+  // [must be the last statement before return]
+  lcf_cleanup();
+
+  return 0;
+}
+
 int(video_test_init)(uint16_t mode, uint8_t delay) {
   if (vg_init(mode) == NULL) {
     return 1;
@@ -40,8 +64,6 @@ int(video_test_rectangle)(uint16_t mode, uint16_t x, uint16_t y,
             return 1;
         }
     }
-    printf("BitsPerPixel: %d, R/G/B Masks: %d/%d/%d\n",
-       vmi.BitsPerPixel, vmi.RedMaskSize, vmi.GreenMaskSize, vmi.BlueMaskSize);
 
     uint8_t bit_no;
     if (keyboard_subscribe_int(&bit_no) != 0) {
@@ -49,7 +71,6 @@ int(video_test_rectangle)(uint16_t mode, uint16_t x, uint16_t y,
     }
     int kbd_irq = BIT(bit_no);
 
-    
     // wait for esc key
     int ipc_status;
     message msg;
@@ -248,6 +269,7 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
 
   return 0;
 }
+
 
 int(video_test_move)(xpm_map_t xpm, uint16_t xi, uint16_t yi, uint16_t xf, uint16_t yf,
                      int16_t speed, uint8_t fr_rate) {

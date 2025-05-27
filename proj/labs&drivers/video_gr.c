@@ -12,28 +12,8 @@ unsigned v_res;
 static unsigned bits_per_pixel; 
 vbe_mode_info_t vmi;
 
-int (vg_set_palette_entry)(uint8_t index, uint32_t color) {
-    reg86_t reg86;
-
-    memset(&reg86, 0, sizeof(reg86));
-    reg86.ah = 0x4F;
-    reg86.al = 0x09; 
-    reg86.bh = 0x00;  
-    reg86.bl = index; 
-    reg86.cx = 1;     
-    reg86.dx = (color >> 16) & 0xFF;  
-    reg86.es = (color >> 8) & 0xFF;   
-    reg86.di = color & 0xFF;         
-    reg86.intno = 0x10;
-
-    if (sys_int86(&reg86) != OK) {
-        return 1;
-    }
-
-    return 0;
-}
-
 void *(vg_init)(uint16_t mode) {
+
     reg86_t reg86;
 
     if (vbe_get_mode_info(mode, &vmi) != 0) {
@@ -72,6 +52,7 @@ void *(vg_init)(uint16_t mode) {
     if (sys_int86(&reg86) != OK) {
         return NULL;
     }
+
     return video_mem;
 }
 
@@ -85,31 +66,27 @@ int (vg_draw_hline)(uint16_t x, uint16_t y, uint16_t len, uint32_t color) {
     for (int i = 0; i < len; i++) {
         switch (bytes_per_pixel) {
             case 1: // 8 bit 
-                if (vmi.MemoryModel == 0x04) { 
-                    *ptr = (uint8_t)color;  
-                }
+                *ptr = (uint8_t)color;
                 break;
 
             case 2: // 15/16 bit
-                if (vmi.MemoryModel == 0x06) { // Direct color
-                    uint16_t pixel_color;
-                    if (bits_per_pixel == 15) { // 5:5:5 (dosnt work idk why)
-                        pixel_color = ((color >> 16) & 0x1F) << 10 |  
-                                    ((color >> 8) & 0x1F) << 5  |  
-                                    (color & 0x1F);        
-                    } else { // 5:6:5
-                        pixel_color = ((color >> 19) & 0x1F) << 11 |
-                                    ((color >> 10) & 0x3F) << 5  |
-                                    ((color >> 3)  & 0x1F);
-                    }   
-                    *(uint16_t *)ptr = pixel_color;
+                if (vmi.MemoryModel == 0x06) { 
+                    uint16_t color15 = ((color & 0x1F) << 10) |     
+                                     ((color & 0x1F00) >> 3) |    
+                                     ((color & 0x1F0000) >> 16);   
+                    *(uint16_t *)ptr = color15;
+                } else { // 16 bit 
+                    uint16_t color16 = ((color & 0x1F) << 11) |      
+                                     ((color & 0x3F00) >> 2) |     
+                                     ((color & 0x1F0000) >> 16);   
+                    *(uint16_t *)ptr = color16;
                 }
                 break;
 
             case 3: // 24 bit
-                ptr[0] = (uint8_t)(color);       
-                ptr[1] = (uint8_t)(color >> 8); 
-                ptr[2] = (uint8_t)(color >> 16); 
+                *ptr = (uint8_t)color;           
+                *(ptr + 1) = (uint8_t)(color >> 8);  
+                *(ptr + 2) = (uint8_t)(color >> 16); 
                 break;
 
             case 4: // 32 bit
@@ -123,6 +100,7 @@ int (vg_draw_hline)(uint16_t x, uint16_t y, uint16_t len, uint32_t color) {
 }
 
 int (vg_draw_rectangle)(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint32_t color) {
+    // Draw the rectangle by drawing horizontal lines
     for (int i = 0; i < height; i++) {
         if (vg_draw_hline(x, y + i, width, color) != 0) {
             return 1;
