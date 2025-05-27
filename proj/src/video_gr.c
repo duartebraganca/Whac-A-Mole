@@ -5,27 +5,46 @@
 #include <sys/mman.h>
 #include <minix/sysutil.h>
 
-// Global variables to store video mode information
-static uint8_t *video_mem;    /* Process (virtual) address to which VRAM is mapped */
-uint16_t h_res;        /* Horizontal resolution in pixels */
-uint16_t v_res;        /* Vertical resolution in pixels */
-static uint8_t bits_per_pixel; /* Number of VRAM bits per pixel */
 
-void *(vg_init)(uint16_t mode) {
-    vbe_mode_info_t vmi;
+static uint8_t *video_mem;   
+unsigned h_res;       
+unsigned v_res;        
+static unsigned bits_per_pixel; 
+vbe_mode_info_t vmi;
+
+int (vg_set_palette_entry)(uint8_t index, uint32_t color) {
     reg86_t reg86;
 
-    // Get mode information
+    memset(&reg86, 0, sizeof(reg86));
+    reg86.ah = 0x4F;
+    reg86.al = 0x09; 
+    reg86.bh = 0x00;  
+    reg86.bl = index; 
+    reg86.cx = 1;     
+    reg86.dx = (color >> 16) & 0xFF;  
+    reg86.es = (color >> 8) & 0xFF;   
+    reg86.di = color & 0xFF;         
+    reg86.intno = 0x10;
+
+    if (sys_int86(&reg86) != OK) {
+        return 1;
+    }
+
+    return 0;
+}
+
+void *(vg_init)(uint16_t mode) {
+    reg86_t reg86;
+
     if (vbe_get_mode_info(mode, &vmi) != 0) {
         return NULL;
     }
 
-    // Store mode information
     h_res = vmi.XResolution;
     v_res = vmi.YResolution;
     bits_per_pixel = vmi.BitsPerPixel;
 
-    // Map physical memory to process address space FIRST
+    // Allocating space for vram
     int r;
     struct minix_mem_range mr;
     unsigned int vram_base = vmi.PhysBasePtr;
@@ -38,50 +57,64 @@ void *(vg_init)(uint16_t mode) {
         return NULL;
     }
 
-    // Map VRAM to process address space
+    // Map VRAM allocated space
     video_mem = vm_map_phys(SELF, (void *)mr.mr_base, vram_size);
     if (video_mem == MAP_FAILED) {
         return NULL;
     }
 
-    // Set up the VBE call AFTER mapping memory
     memset(&reg86, 0, sizeof(reg86));
     reg86.ah = 0x4F;
-    reg86.al = 0x02; // VBE function 02 - Set VBE Mode
-    reg86.bx = mode | BIT(14); // Set bit 14 to use linear frame buffer, bit 15 is already cleared
-    reg86.intno = 0x10; // BIOS video services
+    reg86.al = 0x02; 
+    reg86.bx = mode | BIT(14); 
+    reg86.intno = 0x10; 
 
-    // Call BIOS video service
     if (sys_int86(&reg86) != OK) {
         return NULL;
     }
-
     return video_mem;
 }
 
 int (vg_draw_hline)(uint16_t x, uint16_t y, uint16_t len, uint32_t color) {
-    // Check if coordinates are within screen bounds
-    if (x >= h_res || y >= v_res || x + len > h_res) {
-        return 1;
-    }
+    if (x >= h_res || y >= v_res || x + len > h_res) {return 1;}
 
-    // Calculate bytes per pixel
     int bytes_per_pixel = bits_per_pixel / 8;
     
-    // Calculate starting position in video memory
     uint8_t *ptr = video_mem + (y * h_res + x) * bytes_per_pixel;
 
-    // Draw the line
     for (int i = 0; i < len; i++) {
-        // For indexed color mode (8 bits per pixel)
-        if (bytes_per_pixel == 1) {
-            *ptr = (uint8_t)color;
-        }
-        // For direct color mode (24 bits per pixel)
-        else if (bytes_per_pixel == 3) {
-            *ptr = (uint8_t)color;           // Blue
-            *(ptr + 1) = (uint8_t)(color >> 8);  // Green
-            *(ptr + 2) = (uint8_t)(color >> 16); // Red
+        switch (bytes_per_pixel) {
+            case 1: // 8 bit 
+                if (vmi.MemoryModel == 0x04) { 
+                    *ptr = (uint8_t)color;  
+                }
+                break;
+
+            case 2: // 15/16 bit
+                if (vmi.MemoryModel == 0x06) { // Direct color
+                    uint16_t pixel_color;
+                    if (bits_per_pixel == 15) { // 5:5:5 (dosnt work idk why)
+                        pixel_color = ((color >> 16) & 0x1F) << 10 |  
+                                    ((color >> 8) & 0x1F) << 5  |  
+                                    (color & 0x1F);        
+                    } else { // 5:6:5
+                        pixel_color = ((color >> 19) & 0x1F) << 11 |
+                                    ((color >> 10) & 0x3F) << 5  |
+                                    ((color >> 3)  & 0x1F);
+                    }   
+                    *(uint16_t *)ptr = pixel_color;
+                }
+                break;
+
+            case 3: // 24 bit
+                ptr[0] = (uint8_t)(color);       
+                ptr[1] = (uint8_t)(color >> 8); 
+                ptr[2] = (uint8_t)(color >> 16); 
+                break;
+
+            case 4: // 32 bit
+                *(uint32_t *)ptr = color;
+                break;
         }
         ptr += bytes_per_pixel;
     }
@@ -90,7 +123,6 @@ int (vg_draw_hline)(uint16_t x, uint16_t y, uint16_t len, uint32_t color) {
 }
 
 int (vg_draw_rectangle)(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint32_t color) {
-    // Draw the rectangle by drawing horizontal lines
     for (int i = 0; i < height; i++) {
         if (vg_draw_hline(x, y + i, width, color) != 0) {
             return 1;

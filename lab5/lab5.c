@@ -11,17 +11,21 @@
 #include "video_gr.h"
 #include "keyboard.h"
 
+
+extern unsigned h_res;        
+extern unsigned v_res;         
+
 int main(int argc, char *argv[]) {
   // sets the language of LCF messages (can be either EN-US or PT-PT)
   lcf_set_language("EN-US");
 
   // enables to log function invocations that are being "wrapped" by LCF
   // [comment this out if you don't want/need it]
-  lcf_trace_calls("/home/lcom/labs/lab5/trace.txt");
+  lcf_trace_calls("/home/lcom/labs/proj/trace.txt");
 
   // enables to save the output of printf function calls on a file
   // [comment this out if you don't want/need it]
-  lcf_log_output("/home/lcom/labs/lab5/output.txt");
+  lcf_log_output("/home/lcom/labs/proj/output.txt");
 
   // handles control over to LCF
   // [LCF handles command line arguments and invokes the right function]
@@ -34,9 +38,6 @@ int main(int argc, char *argv[]) {
 
   return 0;
 }
-
-extern unsigned h_res;        
-extern unsigned v_res;         
 
 int(video_test_init)(uint16_t mode, uint8_t delay) {
   if (vg_init(mode) == NULL) {

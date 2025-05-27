@@ -1,18 +1,16 @@
-CC = gcc
-CFLAGS = -Wall -Wextra -I./include
-LDFLAGS = -llcf -lm
+# name of the program (Minix service)
+PROG=proj 
 
-SRC = src/timer.c src/keyboard.c src/mouse.c src/video_gr.c src/kbc.c main.c
-OBJ = $(SRC:.c=.o)
-TARGET = proj
+# source code files to be compiled
+SRCS = lab2.c lab3.c lab4.c lab5.c keyboard.c video_gr.c kbc.c timer.c mouse.c utils.c proj.c
 
-all: $(TARGET)
+# additional compilation flags
+# "-Wall -Wextra -Werror -I . -std=c11 -Wno-unused-parameter" are already set
+CFLAGS += -pedantic
 
-$(TARGET): $(OBJ)
-    $(CC) -o $@ $^ $(LDFLAGS)
+# list of library dependencies (for Lab 2, only LCF library)
+DPADD += ${LIBLCF}
+LDADD += -llcf -lxpm
 
-%.o: %.c
-    $(CC) $(CFLAGS) -c $< -o $@
-
-clean:
-    rm -f $(OBJ) $(TARGET)
+# include LCOM's makefile that does all the "heavy lifting"
+.include <minix.lcom.mk>

@@ -11,7 +11,7 @@
 
 #define IRQ12_MOUSE 12
 #define IRQ0_TIMER 0
-#define KEYBOARD1_IRQ 1
+#define IRQ1_KEYBOARD 1
 
 // Status Register Bits
 #define KBC_OUT_BUF_FULL   BIT(0) 
