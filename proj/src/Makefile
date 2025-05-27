@@ -2,7 +2,7 @@
 PROG=proj 
 
 # source code files to be compiled
-SRCS = lab2.c lab3.c lab4.c lab5.c keyboard.c video_gr.c kbc.c timer.c mouse.c utils.c proj.c
+SRCS = lab2.c lab3.c lab4.c lab5.c keyboard.c video_gr.c kbc.c timer.c mouse.c utils.c proj.c settings.c
 
 # additional compilation flags
 # "-Wall -Wextra -Werror -I . -std=c11 -Wno-unused-parameter" are already set

@@ -10,6 +10,7 @@
 #include "video_gr.h"
 #include "keyboard.h"
 #include "kbc.h"
+#include "settings.h"
 
 int main(int argc, char *argv[]) {
   // sets the language of LCF messages (can be either EN-US or PT-PT)
@@ -33,6 +34,11 @@ int main(int argc, char *argv[]) {
   lcf_cleanup();
 
   return 0;
+}
+
+//para ja so pa debugging
+bool user_selects_settings() {
+    return true; 
 }
 
 int(proj_main_loop)(int argc, char* argv[]) {
