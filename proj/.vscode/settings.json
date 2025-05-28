@@ -1,0 +1,6 @@
+{
+    "files.associations": {
+        "mouse.h": "c",
+        "i8042.h": "c"
+    }
+}
