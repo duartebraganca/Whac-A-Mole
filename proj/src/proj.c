@@ -14,7 +14,9 @@
 #include "deviceDrivers/keyboard/i8042.h"
 #include "deviceDrivers/timer/i8254.h"
 
+
 extern unsigned int timer_counter;
+
 
 int main(int argc, char *argv[]) {
   // sets the language of LCF messages (can be either EN-US or PT-PT)
@@ -63,7 +65,7 @@ int subscribe_interrupts(){
     int16_t x = (int16_t)(h_res/2), y = (int16_t)(v_res/2);  // Start cursor in center of screen
     int16_t prev_x = x, prev_y = y;    // Store previous position for erasing
     
-    draw_cursor(x, y);
+    draw_cursor(x,y);
 
     int ipc_status, r;
     message msg;
@@ -77,7 +79,7 @@ int subscribe_interrupts(){
                 case HARDWARE:
                     if (msg.m_notify.interrupts & timer_rq) {
                         timer_int_handler();
-                        if (timer_counter >= 10 * sys_hz()) { // Check for 10 seconds inactivity
+                        if (timer_counter >= 10 * sys_hz()) { // check for x seconds inactivity
                             printf("10 seconds of inactivity, exiting...\n");
                             temp = false;
                         }
@@ -104,10 +106,11 @@ int subscribe_interrupts(){
                             if ((uint16_t)x >= h_res) x = (int16_t)(h_res - 1);
                             if (y < 0) y = 0;
                             if ((uint16_t)y >= v_res) y = (int16_t)(v_res - 1);
+                        
+                            // Temp logic to erase the mouse (drawing black rectangle)
+                            vg_draw_rectangle(prev_x, prev_y, cursor_img.width, cursor_img.height, 0x00);
                             
-                            // Erase old cursor and draw new one
-                            erase_cursor(prev_x, prev_y);
-                            draw_cursor(x, y);
+                            draw_cursor(x,y);
                             
                             // Check if left click is inside rectangle
                             if (pp.lb && !pp.rb && !pp.mb) { 
@@ -134,6 +137,7 @@ int subscribe_interrupts(){
         }
     }
     // attetion to ther order of mouse mught break
+    free_allxpm();
     if(mouse_send_cmd_with_ack(MOUSE_DISABLE_DATA_REPORT)!=0) return 1;
     if(mouse_unsubscribe()!=0) return 1;
     if(keyboard_unsubscribe_int()!=0) return 1;
@@ -143,8 +147,11 @@ int subscribe_interrupts(){
 }
 
 int(proj_main_loop)(int argc, char* argv[]) {   
-    video_test_rectangle(0x105, 100, 100, 200, 200, 0x01); 
+    vg_init(0x105);
+    vg_draw_rectangle(100, 100, 200, 200, 0x01);
+    load_allxpm();
     subscribe_interrupts();
+
     return 0;
 }
 
