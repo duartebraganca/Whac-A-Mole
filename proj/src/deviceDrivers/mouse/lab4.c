@@ -7,9 +7,9 @@
 
 // Any header files included below this line should have been created by you
 
-#include "i8042.h"
+#include "../keyboard/i8042.h"
 #include "mouse.h"
-#include "timer.h"
+#include "../timer/timer.h"
 
 
 

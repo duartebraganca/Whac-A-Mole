@@ -7,7 +7,7 @@
 #include <stdint.h>
 
 
-#include "i8042.h"
+#include "../keyboard/i8042.h"
 #include "mouse.h"
 
 static int mouse_hook_id = 12;

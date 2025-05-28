@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include "i8042.h"
 #include "keyboard.h"
-#include "timer.h"
+#include "../timer/timer.h"
 
 extern bool has_e0;
 extern uint8_t scancode;

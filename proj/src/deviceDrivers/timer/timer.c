@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include "timer.h"
 #include "i8254.h"
-#include "i8042.h"
+#include "../keyboard/i8042.h"
 
 unsigned int timer_counter = 0;
 static int timer_hook_id = 0;

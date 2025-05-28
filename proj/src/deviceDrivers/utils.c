@@ -26,3 +26,4 @@ int util_sys_inb(int port, uint8_t *byte) {
   *byte = (uint8_t)temp; // by converting uint32_t -> uint8_t we are extracting the only important data from the sys call sys_inb (the LSB)
   return 0;
 }
+

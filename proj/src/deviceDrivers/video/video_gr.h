@@ -19,4 +19,7 @@ int (vg_exit)(void);
 int (vg_draw_hline)(uint16_t x, uint16_t y, uint16_t len, uint32_t color);
 int (vg_draw_rectangle)(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint32_t color);
 int (vg_set_palette_entry)(uint8_t index, uint32_t color);
+int (vg_read_pixel)(uint16_t x, uint16_t y, uint32_t *color);
+void (draw_cursor)(int16_t x, int16_t y);
+void (erase_cursor)(int16_t x, int16_t y);
 #endif 

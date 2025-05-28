@@ -131,3 +131,18 @@ int (vg_draw_rectangle)(uint16_t x, uint16_t y, uint16_t width, uint16_t height,
     return 0;
 }
 
+void draw_cursor(int16_t x, int16_t y) {
+    // x
+    vg_draw_hline(x - 5, y, 10, 0x2);  
+    // y
+    for (int i = -5; i <= 5; i++) {
+        vg_draw_hline(x, y + i, 1, 0x2);
+    }
+}
+
+void erase_cursor(int16_t x, int16_t y) {
+    vg_draw_hline(x - 5, y, 11, 0x000000); 
+    for (int i = -5; i <= 5; i++) {
+        vg_draw_hline(x, y + i, 1, 0x000000);
+    }
+} 

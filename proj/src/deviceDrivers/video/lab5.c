@@ -9,7 +9,7 @@
 // Any header files included below this line should have been created by you
 
 #include "video_gr.h"
-#include "keyboard.h"
+#include "../keyboard/keyboard.h"
 
 
 extern unsigned h_res;        
@@ -40,45 +40,8 @@ int(video_test_rectangle)(uint16_t mode, uint16_t x, uint16_t y,
             return 1;
         }
     }
-    printf("BitsPerPixel: %d, R/G/B Masks: %d/%d/%d\n",
-       vmi.BitsPerPixel, vmi.RedMaskSize, vmi.GreenMaskSize, vmi.BlueMaskSize);
 
-    uint8_t bit_no;
-    if (keyboard_subscribe_int(&bit_no) != 0) {
-        return 1;
-    }
-    int kbd_irq = BIT(bit_no);
-
-    
-    // wait for esc key
-    int ipc_status;
-    message msg;
-    while (1) {
-        if (driver_receive(ANY, &msg, &ipc_status) != 0) {
-            continue;
-        }
-        if (is_ipc_notify(ipc_status)) {
-            switch (_ENDPOINT_P(msg.m_source)) {
-                case HARDWARE:
-                    if (msg.m_notify.interrupts & kbd_irq) {
-                        kbc_ih();
-                        if (scancode == 0x81) {
-                            if (keyboard_unsubscribe_int() != 0) {
-                                return 1;
-                            }
-                            // return to text mode
-                            if (vg_exit() != 0) {
-                                return 1;
-                            }
-                            return 0;
-                        }
-                    }
-                    break;
-                default:
-                    break;
-            }
-        }
-    }
+    return 0;
 }
 
 int(video_test_pattern)(uint16_t mode, uint8_t no_rectangles, uint32_t first, uint8_t step) {
@@ -208,12 +171,11 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
         return 1;
     }
     int kbd_irq = BIT(bit_no);
-
-    // wait for esc key
+   
+   // changed the function to exit on esc
     int ipc_status;
     message msg;
-    bool escKeyPressed = true;
-    while (escKeyPressed) {
+    while (1) {
         if (driver_receive(ANY, &msg, &ipc_status) != 0) {
             continue;
         }
@@ -221,12 +183,18 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
             switch (_ENDPOINT_P(msg.m_source)) {
                 case HARDWARE:
                     if (msg.m_notify.interrupts & kbd_irq) {
-                        // esc key was released
                         kbc_ih();
                         if (scancode == 0x81) {
-                            escKeyPressed = false;
+                            if (keyboard_unsubscribe_int() != 0) {
+                                return 1;
+                            }
+                            // return to text mode
+                            if (vg_exit() != 0) {
+                                return 1;
+                            }
+                            return 0;
+                        }
                     }
-                }
                     break;
                 default:
                     break;
