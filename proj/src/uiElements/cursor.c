@@ -2,11 +2,12 @@
 #include <lcom/lcf.h>
 #include "../projDrivers/video/video.h"
 #include "../labDrivers/mouse/mouse.h"  
+#include "../labDrivers/video/video_gr.h"
 
-#define INITIAL_CURSOR_X 400
-#define INITIAL_CURSOR_Y 300
-#define X_RES 800
-#define Y_RES 600
+#define INITIAL_CURSOR_X 512
+#define INITIAL_CURSOR_Y 384
+#define X_RES 1024
+#define Y_RES 768
 
 //global cursor
 
@@ -23,8 +24,6 @@ int cursor_init(void){
 int cursor_update_pos(int16_t newX, int16_t newY){
     printf ("updating cursor pos");
 
-    erase_cursor(_cursor.x, _cursor.y);
-
     _cursor.x = newX;
     _cursor.y = newY;
 
@@ -36,14 +35,6 @@ int set_click_state (bool click){
     printf ("updating click state in cursor");
     _cursor.click = click;
     return 0;
-}
-
-void draw_cursor (int16_t x, int16_t y) {
-    printf ("drawing cursor");
-}
-
-void erase_cursor (int16_t x, int16_t y) {
-    printf ("erasing cursor (aka drawing the xpm in the background)");
 }
 
 bool cursor_inside_box(int16_t boxX, int16_t boxY, int16_t boxW, int16_t boxH) {

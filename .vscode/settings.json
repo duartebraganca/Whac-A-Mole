@@ -8,6 +8,7 @@
         "i8042.h": "c",
         "lcf.h": "c",
         "cstdint": "cpp",
-        "lab4.h": "c"
+        "lab4.h": "c",
+        "*.xpm": "c"
     }
 }

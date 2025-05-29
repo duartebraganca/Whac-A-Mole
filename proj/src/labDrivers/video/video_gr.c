@@ -14,6 +14,10 @@ vbe_mode_info_t vmi;
 
 uint8_t* cursor_pixmap;
 xpm_image_t cursor_img;
+uint8_t* quit_button_pixmap;
+xpm_image_t quit_button_img;
+uint8_t* mole_icon_pixmap;
+xpm_image_t mole_icon_img;
 
 int (vg_set_palette_entry)(uint8_t index, uint32_t color) {
     reg86_t reg86;
@@ -135,36 +139,54 @@ int (vg_draw_rectangle)(uint16_t x, uint16_t y, uint16_t width, uint16_t height,
 }
 
 
-// void erase_cursor(int16_t x, int16_t y) {
-//     vg_draw_hline(x - 5, y, 11, 0x000000); 
-//     for (int i = -5; i <= 5; i++) {
-//         vg_draw_hline(x, y + i, 1, 0x000000);
-//     }
-// } 
+void erase_cursor(int16_t x, int16_t y) {
+    vg_draw_hline(x - 5, y, 11, 0x000000); 
+    for (int i = -5; i <= 5; i++) {
+        vg_draw_hline(x, y + i, 1, 0x000000);
+    }
+} 
 
 uint8_t* load_xpm(xpm_map_t xpm, xpm_image_t* img) {
     if (!img) return NULL;
-    
-    uint8_t* pixmap = xpm_load(xpm, XPM_INDEXED, img);
+    uint8_t* pixmap = xpm_load(xpm, XPM_8_8_8, img);
     if (!pixmap) return NULL;
     
     return pixmap;
 }
 
 int draw_xpm(uint8_t* pixmap, xpm_image_t* img, uint16_t x, uint16_t y) {
-    if (!pixmap || !img) return 1;
-    
-    uint8_t* vram = video_mem;
-    if (!vram) return 1;
+    if (!pixmap || !img || !video_mem) return 1;
 
-    // Draw the pixmap
-    for (uint32_t imgRow = 0; imgRow < img->height; imgRow++) {
-        uint8_t* rowStartVRAM = vram + (y + imgRow) * h_res + x;
-        memcpy(rowStartVRAM, pixmap + imgRow * img->width, img->width);
+    uint16_t width = img->width;
+    uint16_t height = img->height;
+
+    // dont draw offscreen
+    if (x >= h_res || y >= v_res) return 0;
+
+    // logic to draw mouse on border if tries to leave screen
+    uint16_t draw_width = (x + width > h_res) ? h_res - x : width;
+    uint16_t draw_height = (y + height > v_res) ? v_res - y : height;
+
+    for (uint16_t row = 0; row < draw_height; row++) {
+        for (uint16_t col = 0; col < draw_width; col++) {
+            uint32_t px = (row * width + col) * 3;
+            uint32_t vram = ((y + row) * h_res + (x + col)) * 3;
+
+            // (assuming black = transparent)
+            if (pixmap[px] == 0 && pixmap[px+1] == 0 && pixmap[px+2] == 0) {
+                continue;
+            }
+
+            // RGB order
+            video_mem[vram]     = pixmap[px];     // R
+            video_mem[vram + 1] = pixmap[px + 1]; // G
+            video_mem[vram + 2] = pixmap[px + 2]; // B
+        }
     }
-    
+
     return 0;
 }
+
 
 void free_xpm(uint8_t* pixmap) {
     if (pixmap) {
@@ -174,11 +196,17 @@ void free_xpm(uint8_t* pixmap) {
 
 void load_allxpm(){
     cursor_pixmap = load_xpm((xpm_map_t)cursor_xpm, &cursor_img);
+    quit_button_pixmap = load_xpm((xpm_map_t)quit_button, &quit_button_img);
+    mole_icon_pixmap = load_xpm((xpm_map_t)mole_icon, &mole_icon_img);
 }
 
-// void draw_cursor(int16_t x, int16_t y) {
-//     draw_xpm(cursor_pixmap, &cursor_img, x, y);
-// }
+void draw_cursor(int16_t x, int16_t y) {
+    draw_xpm(cursor_pixmap, &cursor_img, x, y);
+}
+
+void drawImage(uint8_t* pixmap, xpm_image_t* img, int16_t x, int16_t y) {
+    draw_xpm(pixmap, img, x, y);
+}
 
 void free_allxpm(){
     free_xpm(cursor_pixmap);

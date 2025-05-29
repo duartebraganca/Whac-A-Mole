@@ -15,7 +15,7 @@ int main(int argc, char *argv[]) {
 int (proj_main_loop)(int argc, char* argv[]) {   
     
   //init video mode
-  if (vg_init(0x105) == NULL){
+  if (vg_init(0x118) == NULL){
     printf("error initializing video mode");
     return 1;
   } // in video.c
@@ -48,6 +48,16 @@ int (proj_main_loop)(int argc, char* argv[]) {
   // mouse packet variables 
   uint8_t packet_bytes[3];
   uint8_t byte_idx = 0;
+    bool temp = true;
+
+    int16_t x= (int16_t)(h_res/2);
+    int16_t y= (int16_t)(v_res/2);  
+    int16_t prev_x = x, prev_y = y; 
+    
+    draw_cursor(x,y); // Draw initial cursor at center
+    drawImage(quit_button_pixmap, &quit_button_img, 500, 500);
+    drawImage(mole_icon_pixmap, &mole_icon_img, 200, 200); 
+    drawImage(quit_button_pixmap, &quit_button_img, 500, 500);
 
   int ipc_status, r;
   message msg;
@@ -68,7 +78,10 @@ int (proj_main_loop)(int argc, char* argv[]) {
                 // Timer interrupt
                 if (msg.m_notify.interrupts & timer_rq) {
                     timer_int_handler();
-                    // You can add timer-based logic here (animations, etc.)
+                    if (timer_counter >= 60 * sys_hz()) { // check for x seconds inactivity
+                            printf("10 seconds passed\n");
+                            temp = false;
+                        }
                 }
 
                 // Mouse interrupt
@@ -84,6 +97,24 @@ int (proj_main_loop)(int argc, char* argv[]) {
                         struct packet pp;
                         process_packet(&pp, packet_bytes);
                         cursor_handle_packet(&pp);
+                        drawImage(mole_icon_pixmap, &mole_icon_img, 200, 200);
+                        drawImage(quit_button_pixmap, &quit_button_img, 500, 500);
+                        
+                        prev_x = x;
+                        prev_y = y;
+                        
+                        x += pp.delta_x;
+                        y -= pp.delta_y;
+
+                        if (x < 0) x = 0;
+                        if ((uint16_t)x >= h_res) x = (int16_t)(h_res - 1);
+                        if (y < 0) y = 0;
+                        if ((uint16_t)y >= v_res) y = (int16_t)(v_res - 1);
+
+
+
+                        draw_cursor(x,y);
+
                         byte_idx = 0;
                     }
                 }
