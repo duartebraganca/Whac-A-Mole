@@ -1,23 +1,4 @@
-#include <lcom/lcf.h>
-#include <lcom/lab5.h>
-#include <lcom/vbe.h>
-#include <lcom/xpm.h>
-#include <lcom/utils.h>
-
-#include <stdbool.h>
-#include <stdint.h>
-
-#include "projDrivers/video/video.h"
-#include "labDrivers/mouse/mouse.h"
-#include "labDrivers/keyboard/keyboard.h"
-#include "labDrivers/keyboard/kbc.h"
-#include "labDrivers/keyboard/i8042.h"
-#include "projDrivers/timer/i8254.h"
-#include "utils/utils.h"
-
-
-extern unsigned int timer_counter;
-
+#include "proj.h"
 
 int main(int argc, char *argv[]) {
     // general settings
@@ -46,21 +27,30 @@ int(proj_main_loop)(int argc, char* argv[]) {
 
   //draw cursor and click logic
 
-  //init game state
+  //init game state in menu
+  game game = {MENU_STATE, true};
     // load menu state
+  load(game.currState);
 
-  //check if cursor clicks on menu buttons
-    // if (click on start game)
-      // change game state to main game (main loop)
-    // if (click on project settings)
-      // change game state to project settings
-    // if (click on proj rules)
-      // change game state to project rules
-    // if (click exit)
-      // exit
+  while (game.running){
+    //check if cursor clicks on menu buttons
+    switch (game.currState)
+    {
+    case MAIN_GAME_STATE:
+      load (MAIN_GAME_STATE);
+      break;
+    case SETTINGS_STATE:
+      load (SETTINGS_STATE);
+      break;
+    case RULES_STATE:
+      load (RULES_STATE);
+      break;
+    case RULES_STATE:
+      game.running = false;
+      break;
+    }
+  }
 
-    vg_draw_rectangle(100, 100, 200, 200, 0x01);
-
-    return 0;
+  return 0;
 }
 
