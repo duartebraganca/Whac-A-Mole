@@ -11,6 +11,7 @@
 #include <stdint.h>
 
 #include "uiElements/cursor.h"
+#include "settings.h"
 
 typedef enum {
     MENU_STATE,
