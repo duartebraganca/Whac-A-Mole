@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "uiElements/cursor.h"
 
 typedef struct {
     int mouse_sensitivity;
@@ -10,7 +11,7 @@ typedef struct {
 } Settings;
 
 void draw_settings_menu();
-void handle_settings_input();
+void settings_input();
 void update_settings(int mouse_sensitivity, int difficulty);
 
 #endif // SETTINGS_H
