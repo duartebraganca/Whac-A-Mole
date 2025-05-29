@@ -6,6 +6,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <string.h>
 
 #include "deviceDrivers/video/video_gr.h"
 #include "deviceDrivers/mouse/mouse.h"
@@ -16,6 +17,17 @@
 
 
 extern unsigned int timer_counter;
+extern unsigned h_res;
+extern unsigned v_res;
+extern unsigned bits_per_pixel;
+extern uint8_t* secondary_buffer;
+
+extern uint8_t* cursor_pixmap;
+extern xpm_image_t cursor_img;
+extern uint8_t* quit_button_pixmap;
+extern xpm_image_t quit_button_img;
+extern uint8_t* mole_icon_pixmap;
+extern xpm_image_t mole_icon_img;
 
 
 int main(int argc, char *argv[]) {
@@ -56,16 +68,17 @@ int subscribe_interrupts(){
     keyboard_rq = BIT(keyboard_bit_no);
     timer_rq = BIT(timer_bit_no);
 
-    //switch to a variable that updates when game closes
     bool temp = true;
 
-    //temporary variables should use  extern x and y etc.
     uint8_t packet_bytes[3];
     uint8_t byte_idx = 0;
     int16_t x = (int16_t)(h_res/2), y = (int16_t)(v_res/2);  // Start cursor in center of screen
-    int16_t prev_x = x, prev_y = y;    // Store previous position for erasing
+    int16_t prev_x = x, prev_y = y;    
     
-    draw_cursor(x,y);
+    draw_cursor(x,y); // Draw initial cursor
+    drawImage(quit_button_pixmap, &quit_button_img, 500, 500);
+    drawImage(mole_icon_pixmap, &mole_icon_img, 200, 200); 
+    drawImage(quit_button_pixmap, &quit_button_img, 500, 500);
 
     int ipc_status, r;
     message msg;
@@ -79,8 +92,8 @@ int subscribe_interrupts(){
                 case HARDWARE:
                     if (msg.m_notify.interrupts & timer_rq) {
                         timer_int_handler();
-                        if (timer_counter >= 10 * sys_hz()) { // check for x seconds inactivity
-                            printf("10 seconds of inactivity, exiting...\n");
+                        if (timer_counter >= 60 * sys_hz()) { // check for x seconds inactivity
+                            printf("10 seconds passed\n");
                             temp = false;
                         }
                     }
@@ -95,6 +108,8 @@ int subscribe_interrupts(){
                             struct packet pp;
                             process_packet(&pp, packet_bytes);
                             
+
+
                             prev_x = x;
                             prev_y = y;
                             
@@ -107,12 +122,11 @@ int subscribe_interrupts(){
                             if (y < 0) y = 0;
                             if ((uint16_t)y >= v_res) y = (int16_t)(v_res - 1);
                         
-                            // Temp logic to erase the mouse (drawing black rectangle)
-                            vg_draw_rectangle(prev_x, prev_y, cursor_img.width, cursor_img.height, 0x00);
+                            drawImage(mole_icon_pixmap, &mole_icon_img, 200, 200);
+                            drawImage(quit_button_pixmap, &quit_button_img, 500, 500);
                             
-                            draw_cursor(x,y);
-                            
-                            // Check if left click is inside rectangle
+                            draw_cursor(x,y); 
+                            // left click is inside rectangle
                             if (pp.lb && !pp.rb && !pp.mb) { 
                                 if (x >= 100 && x <= 300 && y >= 100 && y <= 300) {
                                     printf("Left click detected inside rectangle!\n");
@@ -147,8 +161,8 @@ int subscribe_interrupts(){
 }
 
 int(proj_main_loop)(int argc, char* argv[]) {   
-    vg_init(0x105);
-    vg_draw_rectangle(100, 100, 200, 200, 0x01);
+    vg_init(0x118);
+    vg_draw_rectangle(100, 100, 200, 200, 0xFFFFFFFF);
     load_allxpm();
     subscribe_interrupts();
 
