@@ -24,8 +24,5 @@
 extern unsigned int timer_counter;
 
 int proj_main_loop(int argc, char* argv[]);
-void handle_menu_input(game *game_state);
-void handle_game_input(game *game_state);
-void load(gameState state);
 
 #endif

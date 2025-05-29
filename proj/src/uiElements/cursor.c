@@ -3,27 +3,65 @@
 #include "../projDrivers/video/video.h"
 #include "../labDrivers/mouse/mouse.h"  
 
+#define INITIAL_CURSOR_X = 400
+#define INITIAL_CURSOR_Y = 300
+
 //global cursor
 
-cursor _cursor;
+cursor _cursor {0, 0, false};
 
 int cursor_init(void){
-    printf ("drawing cursor");
+     printf("initializing cursor\n");
+    _cursor.x = INITIAL_CURSOR_X;
+    _cursor.y = INITIAL_CURSOR_Y;
+    _cursor.click = false;
+    return 0;
 }
 
 int cursor_update_pos(int16_t newX, int16_t newY){
     printf ("updating cursor pos");
-}
-int set_click_state (bool click){
-    printf ("updating click state in cursor")
-}
-void draw_cursor (void) {
-    printf ("drawing cursor")
-}
-void erase_cursor (void) {
-    printf ("erasing cursor")
+
+    erase_cursor(_cursor.x, _cursor.y);
+
+    _cursor.x = newX;
+    _cursor.y = newY;
+
+    draw_cursor(_cursor.x, _cursor.y);
+    return 0;
 }
 
-bool cursor_inside_box (int16_t boxX, int16_t boxY) {
-    printf ("checking if cursor inside box")
+int set_click_state (bool click){
+    printf ("updating click state in cursor");
+    _cursor.click = click;
+    return 0;
+}
+
+void draw_cursor (void) {
+    printf ("drawing cursor");
+}
+
+void erase_cursor (void) {
+    printf ("erasing cursor (aka drawing the xpm in the background)");
+}
+
+bool cursor_inside_box(int16_t boxX, int16_t boxY, int16_t boxW, int16_t boxH) {
+    printf ("checking if cursor inside box");
+    return (_cursor.x >= boxX && _cursor.x <= boxX + boxW &&
+            _cursor.y >= boxY && _cursor.y <= boxY + boxH);
+}
+
+void cursor_handle_packet(struct packet *pp) {
+    int16_t new_x = _cursor.x + pp->delta_x;
+    int16_t new_y = _cursor.y - pp->delta_y;
+    
+    // check bounds
+    if (new_x < 0) new_x = 0;
+    if (new_x > 799) new_x = 799;
+    if (new_y < 0) new_y = 0;
+    if (new_y > 599) new_y = 599;
+    
+    cursor_update_pos(new_x, new_y);
+    
+    // handle mouse click
+    set_click_state(pp->lb);
 }
