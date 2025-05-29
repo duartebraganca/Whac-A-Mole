@@ -1,0 +1,16 @@
+#ifndef SETTINGS_H
+#define SETTINGS_H
+
+#include <stdbool.h>
+#include <stdint.h>
+
+typedef struct {
+    int mouse_sensitivity;
+    int difficulty;
+} Settings;
+
+void draw_settings_menu();
+void handle_settings_input();
+void update_settings(int mouse_sensitivity, int difficulty);
+
+#endif // SETTINGS_H
