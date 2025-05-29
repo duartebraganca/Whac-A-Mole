@@ -74,7 +74,3 @@ void settings_input(cursor _cursor) {
     }
 }
 
-void update_settings(int mouse_sensitivity, int difficulty) {
-    game_settings.mouse_sensitivity = mouse_sensitivity;
-    game_settings.difficulty = difficulty;
-}
