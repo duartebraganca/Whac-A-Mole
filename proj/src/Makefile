@@ -16,11 +16,15 @@ PROG=proj
 .PATH: ${.CURDIR}/uiElements
 
 # source code files to be compiled
+# IMPORTANTE, SEMPRE Q SE ADICIONAR UM NOVO FICHEIRO TEMOS Q INCLUIR AQUI
 SRCS = proj.c \
        keyboard.c kbc.c \
        mouse.c \
        timer.c \
        video_gr.c \
+       video.c \
+       game.c \
+       cursor.c \
        utils.c
 
 # additional compilation flags

@@ -21,10 +21,23 @@ int (proj_main_loop)(int argc, char* argv[]) {
   } // in video.c
 
   //sub interrupts
-  subscribe_interrupts();
+  uint8_t mouse_bit_no, timer_bit_no, keyboard_bit_no;
+    
+  if (subscribe_interrupts(&mouse_bit_no, &timer_bit_no, &keyboard_bit_no) != 0) {
+      printf("error subbing\n");
+      vg_exit();
+      return 1;
+  }
   
+  int mouse_rq = BIT(mouse_bit_no);
+  int keyboard_rq = BIT(keyboard_bit_no);
+  int timer_rq = BIT(timer_bit_no);
+
   //load all xpm to mem - faster rendering
   load_allxpm();
+
+  //init cursor
+  cursor_init();
 
   //init game state in menu
   game game_ = {MENU_STATE, true};
@@ -32,8 +45,64 @@ int (proj_main_loop)(int argc, char* argv[]) {
   // load menu state
   load(game_.currState);
 
+  // mouse packet variables 
+  uint8_t packet_bytes[3];
+  uint8_t byte_idx = 0;
+
+  int ipc_status, r;
+  message msg;
+
   while (game_.running){
-    //check if cursor clicks on menu buttons
+    //-------------------------
+    // INTERRUPT LOGIC 
+    //-------------------------
+    if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) {
+      printf("driver_receive failed with: %d\n", r);
+      continue;
+    }
+
+    // VASCO NAO MEXI NESTA FUNCAO SO A TROQUEI DE LUGAR DEPOIS FAZ DELA O Q QUISERES 
+    if (is_ipc_notify(ipc_status)) {
+        switch (_ENDPOINT_P(msg.m_source)) {
+            case HARDWARE:
+                // Timer interrupt
+                if (msg.m_notify.interrupts & timer_rq) {
+                    timer_int_handler();
+                    // You can add timer-based logic here (animations, etc.)
+                }
+
+                // Mouse interrupt
+                if (msg.m_notify.interrupts & mouse_rq) {
+                    mouse_ih();
+                    if (mouse_error) break;
+                    
+                    uint8_t b = mouse_byte;
+                    if (byte_idx == 0 && !(b & BIT(3))) break; 
+                    
+                    packet_bytes[byte_idx++] = b;
+                    if (byte_idx == 3) {
+                        struct packet pp;
+                        process_packet(&pp, packet_bytes);
+                        cursor_handle_packet(&pp);
+                        byte_idx = 0;
+                    }
+                }
+
+                // Keyboard interrupt
+                if (msg.m_notify.interrupts & keyboard_rq) {
+                    kbc_ih();
+                    if (scancode == 0x81) { // ESC key released
+                        game_.running = false;
+                    }
+                }
+                break;
+            default:
+                break;
+        }
+    }
+    //-------------------------
+    // GAME LOGIC
+    //-------------------------
     switch (game_.currState){
       case MENU_STATE:
         handle_menu_input(&game_);
@@ -57,6 +126,9 @@ int (proj_main_loop)(int argc, char* argv[]) {
     }
   }
 
+  free_allxpm();
+  unsubscribe_interrupts();
+  vg_exit();
   return 0;
 }
 

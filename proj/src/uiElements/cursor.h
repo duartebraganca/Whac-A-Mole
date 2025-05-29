@@ -23,3 +23,4 @@ bool cursor_inside_box(int16_t boxX, int16_t boxY, int16_t boxW, int16_t boxH);
 void cursor_handle_packet(struct packet *pp);
 
 #endif
+
