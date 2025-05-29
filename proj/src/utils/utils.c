@@ -33,9 +33,18 @@ int subscribe_interrupts(){
     uint8_t mouse_bit_no, timer_bit_no, keyboard_bit_no;
     int mouse_rq, timer_rq, keyboard_rq;
 
-    if (mouse_subscribe(&mouse_bit_no) != 0) return 1;
-    if (keyboard_subscribe_int(&keyboard_bit_no) != 0) return 1;
-    if (timer_subscribe_int(&timer_bit_no) != 0) return 1;
+    if (mouse_subscribe(&mouse_bit_no) != 0)
+     return 1;
+    else
+     printf("success on mouse sub";)
+    if (keyboard_subscribe_int(&keyboard_bit_no) != 0) 
+     return 1;
+    else
+     printf("success on kbd sub");
+    if (timer_subscribe_int(&timer_bit_no) != 0) 
+     return 1;
+    else
+     printf("success on timer sub");
 
     mouse_rq = BIT(mouse_bit_no);
     keyboard_rq = BIT(keyboard_bit_no);
