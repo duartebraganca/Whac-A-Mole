@@ -51,7 +51,9 @@ void handle_game_input (game *game_){
 }
 
 void handle_settings_input (game *game_){
-    printf("placeholder for settings input");
+    printf("loading settings input");
+
+    settings_input(_cursor); //funçao em settings.c, ainda nao sei se meto diretamente aqui ou se deixo noutra file
 }
 
 void handle_rules_input (game *game_){
@@ -71,6 +73,7 @@ switch(state) {
         break;
     case SETTINGS_STATE:
         // placeholer
+        draw_settings_menu();
         printf("Loading settings state\n");
         break;
     case RULES_STATE:
