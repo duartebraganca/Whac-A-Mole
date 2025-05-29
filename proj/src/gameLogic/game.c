@@ -22,11 +22,11 @@
 #define EXIT_BUTTON_W 200
 #define EXIT_BUTTON_H 50
 
-void handle_menu_input (&game game_){
+void handle_menu_input (game *game_){
     printf ("loading menu input");
 
     // check if cursor is inside menu boxes
- if (_cursor.click) {
+    if (_cursor.click) {
         if (cursor_inside_box(START_BUTTON_X, START_BUTTON_Y, START_BUTTON_W, START_BUTTON_H)) {
             printf("Start button clicked\n");
             game_->currState = MAIN_GAME_STATE;
@@ -46,15 +46,15 @@ void handle_menu_input (&game game_){
     }
 }
 
-void handle_game_input (&game game_){
+void handle_game_input (game *game_){
     printf("placeholder for game input");
 }
 
-void handle_settings_input (&game game_){
+void handle_settings_input (game *game_){
     printf("placeholder for settings input");
 }
 
-void handle_rules_input (&game game_){
+void handle_rules_input (game *game_){
     printf("placeholder for rules input");
 }
 

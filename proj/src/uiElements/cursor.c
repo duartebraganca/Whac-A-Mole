@@ -3,12 +3,14 @@
 #include "../projDrivers/video/video.h"
 #include "../labDrivers/mouse/mouse.h"  
 
-#define INITIAL_CURSOR_X = 400
-#define INITIAL_CURSOR_Y = 300
+#define INITIAL_CURSOR_X 400
+#define INITIAL_CURSOR_Y 300
+#define X_RES 800
+#define Y_RES 600
 
 //global cursor
 
-cursor _cursor {0, 0, false};
+cursor _cursor = {0, 0, false};
 
 int cursor_init(void){
      printf("initializing cursor\n");
@@ -36,11 +38,11 @@ int set_click_state (bool click){
     return 0;
 }
 
-void draw_cursor (void) {
+void draw_cursor (int16_t x, int16_t y) {
     printf ("drawing cursor");
 }
 
-void erase_cursor (void) {
+void erase_cursor (int16_t x, int16_t y) {
     printf ("erasing cursor (aka drawing the xpm in the background)");
 }
 
@@ -56,9 +58,9 @@ void cursor_handle_packet(struct packet *pp) {
     
     // check bounds
     if (new_x < 0) new_x = 0;
-    if (new_x > 799) new_x = 799;
+    if (new_x > X_RES-1) new_x = X_RES-1;
     if (new_y < 0) new_y = 0;
-    if (new_y > 599) new_y = 599;
+    if (new_y > Y_RES-1) new_y = Y_RES-1;
     
     cursor_update_pos(new_x, new_y);
     

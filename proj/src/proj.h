@@ -23,6 +23,4 @@
 
 extern unsigned int timer_counter;
 
-int proj_main_loop(int argc, char* argv[]);
-
 #endif
