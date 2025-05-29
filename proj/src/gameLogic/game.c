@@ -53,15 +53,7 @@ void handle_game_input (game *game_){
 void handle_settings_input (game *game_){
     printf("loading settings input");
 
-    if (pp.lb) { // botao esquerdo
-        if (cursor_inside_box(150, 150, 500, 50)) {
-            game_settings.mouse_sensitivity++;
-        } else if (cursor_inside_box(150, 250, 500, 50)) {
-            game_settings.difficulty++;
-        } else if (cursor_inside_box(150, 450, 500, 50)) {
-            // voltar para o menu
-        }
-    }
+    settings_input(_cursor); //funçao em settings.c, ainda nao sei se meto diretamente aqui ou se deixo noutra file
 }
 
 void handle_rules_input (game *game_){

@@ -53,16 +53,22 @@ void draw_settings_menu() {
     vg_draw_rectangle(DIFFICULTY_MEDIUM_X, DIFFICULTY_MEDIUM_Y, DIFFICULTY_MEDIUM_W, DIFFICULTY_MEDIUM_H, 0xAAAAAA); // difficulty medium
     vg_draw_rectangle(DIFFICULTY_HARD_X, DIFFICULTY_HARD_Y, DIFFICULTY_HARD_W, DIFFICULTY_HARD_H, 0xAAAAAA); // difficulty hard
 
-    vg_draw_rectangle(150, 450, 500, 50, 0xAAAAAA); // botao pa voltar para o menu
+    vg_draw_rectangle(BACK_TO_MENU_X, BACK_TO_MENU_Y, BACK_TO_MENU_W, BACK_TO_MENU_H, 0xAAAAAA); // botao pa voltar para o menu
 }
 
-void handle_settings_input(cursor _cursor) {
-    if (_cursor.click) { // botao esquerdo
-        if (cursor_inside_box(150, 150, 500, 50)) {
+void settings_input(cursor _cursor) {
+    if (_cursor.click) { 
+        if (cursor_inside_box(SENSITIVITY_MINUS_X, SENSITIVITY_MINUS_Y, SENSITIVITY_MINUS_W, SENSITIVITY_MINUS_H, 0xAAAAAA)) {
+            game_settings.mouse_sensitivity--;
+        } else if (cursor_inside_box(SENSITIVITY_PLUS_X, SENSITIVITY_PLUS_Y, SENSITIVITY_PLUS_W, SENSITIVITY_PLUS_H, 0xAAAAAA)) {
             game_settings.mouse_sensitivity++;
-        } else if (cursor_inside_box(150, 250, 500, 50)) {
-            game_settings.difficulty++;
-        } else if (cursor_inside_box(150, 450, 500, 50)) {
+        } else if (cursor_inside_box(DIFFICULTY_EASY_X, DIFFICULTY_EASY_Y, DIFFICULTY_EASY_W, DIFFICULTY_EASY_H, 0xAAAAAA)){
+            game_settings.difficulty = 1;
+        } else if (cursor_inside_box(DIFFICULTY_MEDIUM_X, DIFFICULTY_MEDIUM_Y, DIFFICULTY_MEDIUM_W, DIFFICULTY_MEDIUM_H, 0xAAAAAA)){
+            game_settings.difficulty = 2;
+        } else if (cursor_inside_box(DIFFICULTY_HARD_X, DIFFICULTY_HARD_Y, DIFFICULTY_HARD_W, DIFFICULTY_HARD_H, 0xAAAAAA)){
+            game_settings.difficulty = 3;
+        } else if (cursor_inside_box(BACK_TO_MENU_X, BACK_TO_MENU_Y, BACK_TO_MENU_W, BACK_TO_MENU_H, 0xAAAAAA)) {
             // voltar para o menu
         }
     }
