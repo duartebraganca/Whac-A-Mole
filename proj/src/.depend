@@ -297,6 +297,7 @@ lab5.d lab5.ln lab5.o: /home/lcom/labs/proj/src/deviceDrivers/video/lab5.c \
   /usr/include/lcom/vbe.h /usr/include/lcom/video_gr.h \
   /usr/include/lcom/proj.h /usr/include/lcom/types.h \
   /home/lcom/labs/proj/src/deviceDrivers/video/video_gr.h \
+  images/cursor.xpm \
   /home/lcom/labs/proj/src/deviceDrivers/video/../keyboard/keyboard.h
 mouse.d mouse.ln mouse.o: /home/lcom/labs/proj/src/deviceDrivers/mouse/mouse.c \
   /usr/include/lcom/lcf.h /usr/include/stdbool.h /usr/include/stdio.h \
@@ -396,9 +397,10 @@ proj.d proj.ln proj.o: proj.c /usr/include/lcom/lcf.h /usr/include/stdbool.h \
   /usr/include/lcom/pixmap.h /usr/include/lcom/xpm.h \
   /usr/include/lcom/vbe.h /usr/include/lcom/video_gr.h \
   /usr/include/lcom/proj.h /usr/include/lcom/types.h \
-  deviceDrivers/video/video_gr.h deviceDrivers/mouse/mouse.h \
-  deviceDrivers/keyboard/keyboard.h deviceDrivers/keyboard/kbc.h \
-  deviceDrivers/keyboard/i8042.h deviceDrivers/timer/i8254.h
+  deviceDrivers/video/video_gr.h images/cursor.xpm \
+  deviceDrivers/mouse/mouse.h deviceDrivers/keyboard/keyboard.h \
+  deviceDrivers/keyboard/kbc.h deviceDrivers/keyboard/i8042.h \
+  deviceDrivers/timer/i8254.h
 timer.d timer.ln timer.o: /home/lcom/labs/proj/src/deviceDrivers/timer/timer.c \
   /usr/include/lcom/lcf.h /usr/include/stdbool.h /usr/include/stdio.h \
   /usr/include/sys/cdefs.h /usr/include/machine/cdefs.h \
@@ -546,4 +548,4 @@ video_gr.d video_gr.ln video_gr.o: /home/lcom/labs/proj/src/deviceDrivers/video/
   /usr/include/lcom/lab4.h /usr/include/lcom/lab5.h \
   /usr/include/lcom/pixmap.h /usr/include/lcom/xpm.h \
   /usr/include/lcom/vbe.h /usr/include/lcom/video_gr.h \
-  /usr/include/lcom/proj.h /usr/include/lcom/types.h
+  /usr/include/lcom/proj.h /usr/include/lcom/types.h images/cursor.xpm

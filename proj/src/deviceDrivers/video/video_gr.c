@@ -12,6 +12,9 @@ unsigned v_res;
 static unsigned bits_per_pixel; 
 vbe_mode_info_t vmi;
 
+uint8_t* cursor_pixmap;
+xpm_image_t cursor_img;
+
 int (vg_set_palette_entry)(uint8_t index, uint32_t color) {
     reg86_t reg86;
 
@@ -131,14 +134,6 @@ int (vg_draw_rectangle)(uint16_t x, uint16_t y, uint16_t width, uint16_t height,
     return 0;
 }
 
-void draw_cursor(int16_t x, int16_t y) {
-    // x
-    vg_draw_hline(x - 5, y, 10, 0x2);  
-    // y
-    for (int i = -5; i <= 5; i++) {
-        vg_draw_hline(x, y + i, 1, 0x2);
-    }
-}
 
 void erase_cursor(int16_t x, int16_t y) {
     vg_draw_hline(x - 5, y, 11, 0x000000); 
@@ -146,3 +141,45 @@ void erase_cursor(int16_t x, int16_t y) {
         vg_draw_hline(x, y + i, 1, 0x000000);
     }
 } 
+
+uint8_t* load_xpm(xpm_map_t xpm, xpm_image_t* img) {
+    if (!img) return NULL;
+    
+    uint8_t* pixmap = xpm_load(xpm, XPM_INDEXED, img);
+    if (!pixmap) return NULL;
+    
+    return pixmap;
+}
+
+int draw_xpm(uint8_t* pixmap, xpm_image_t* img, uint16_t x, uint16_t y) {
+    if (!pixmap || !img) return 1;
+    
+    uint8_t* vram = video_mem;
+    if (!vram) return 1;
+
+    // Draw the pixmap
+    for (uint32_t imgRow = 0; imgRow < img->height; imgRow++) {
+        uint8_t* rowStartVRAM = vram + (y + imgRow) * h_res + x;
+        memcpy(rowStartVRAM, pixmap + imgRow * img->width, img->width);
+    }
+    
+    return 0;
+}
+
+void free_xpm(uint8_t* pixmap) {
+    if (pixmap) {
+        free(pixmap);
+    }
+}
+
+void load_allxpm(){
+    cursor_pixmap = load_xpm((xpm_map_t)cursor_xpm, &cursor_img);
+}
+
+void draw_cursor(int16_t x, int16_t y) {
+    draw_xpm(cursor_pixmap, &cursor_img, x, y);
+}
+
+void free_allxpm(){
+    free_xpm(cursor_pixmap);
+}
