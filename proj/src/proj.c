@@ -28,13 +28,13 @@ int(proj_main_loop)(int argc, char* argv[]) {
   //draw cursor and click logic
 
   //init game state in menu
-  game game = {MENU_STATE, true};
+  game _game = {MENU_STATE, true};
     // load menu state
-  load(game.currState);
+  load(_game.currState);
 
   while (game.running){
     //check if cursor clicks on menu buttons
-    switch (game.currState)
+    switch (_game.currState)
     {
     case MAIN_GAME_STATE:
       load (MAIN_GAME_STATE);
