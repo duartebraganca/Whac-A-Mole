@@ -7,7 +7,7 @@
 #include <machine/int86.h>
 #include <sys/mman.h>
 #include <minix/sysutil.h>
-#include "images/cursor.xpm"
+#include "sprites/cursor.xpm"
 
 // global variables
 extern unsigned h_res;     
