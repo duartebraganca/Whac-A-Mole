@@ -73,6 +73,7 @@ switch(state) {
         break;
     case SETTINGS_STATE:
         // placeholer
+        draw_settings_menu();
         printf("Loading settings state\n");
         break;
     case RULES_STATE:
