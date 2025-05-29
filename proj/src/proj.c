@@ -26,8 +26,6 @@ int(proj_main_loop)(int argc, char* argv[]) {
   //load all xpm to mem - faster rendering
   load_allxpm();
 
-  //draw cursor and click logic
-
   //init game state in menu
   game _game = {MENU_STATE, true};
 
@@ -36,20 +34,26 @@ int(proj_main_loop)(int argc, char* argv[]) {
 
   while (game.running){
     //check if cursor clicks on menu buttons
-    switch (_game.currState)
-    {
-    case MAIN_GAME_STATE:
-      load (MAIN_GAME_STATE);
-      break;
-    case SETTINGS_STATE:
-      load (SETTINGS_STATE);
-      break;
-    case RULES_STATE:
-      load (RULES_STATE);
-      break;
-    case RULES_STATE:
-      game.running = false;
-      break;
+    switch (_game.currState){
+      case MENU_STATE:
+        handle_menu_input(&_game);
+        load (MENU_STATE);
+        break;
+      case MAIN_GAME_STATE:
+        handle_game_input(&_game);
+        load (MAIN_GAME_STATE);
+        break;
+      case SETTINGS_STATE:
+        handle_settings_input(&_game);  
+        load (SETTINGS_STATE);
+        break;
+      case RULES_STATE:
+        handle_rules_input(&_game);
+        load (RULES_STATE);
+        break;
+      case EXIT_STATE:
+        game.running = false;
+        break;
     }
   }
 
