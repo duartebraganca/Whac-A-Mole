@@ -54,4 +54,5 @@ switch(state) {
         // placeholer
         printf("Exiting game\n");
         break;
+    }
 }

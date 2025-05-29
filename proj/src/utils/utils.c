@@ -34,33 +34,32 @@ int subscribe_interrupts(){
     int mouse_rq, timer_rq, keyboard_rq;
 
     if (mouse_subscribe(&mouse_bit_no) != 0)
-     return 1;
+        return 1;
     else
-     printf("success on mouse sub";)
+        printf("success on mouse sub\n");
     if (keyboard_subscribe_int(&keyboard_bit_no) != 0) 
-     return 1;
+        return 1;
     else
-     printf("success on kbd sub");
+        printf("success on kbd sub\n");
     if (timer_subscribe_int(&timer_bit_no) != 0) 
-     return 1;
+        return 1;
     else
-     printf("success on timer sub");
+        printf("success on timer sub\n");
 
     mouse_rq = BIT(mouse_bit_no);
     keyboard_rq = BIT(keyboard_bit_no);
     timer_rq = BIT(timer_bit_no);
 
+    // Initialize cursor
+    cursor_init();
+
     //switch to a variable that updates when game closes
     bool temp = true;
 
-    //temporary variables should use  extern x and y etc.
+    //temporary variables for mouse packet handling
     uint8_t packet_bytes[3];
     uint8_t byte_idx = 0;
-    int16_t x = (int16_t)(h_res/2), y = (int16_t)(v_res/2);  // Start cursor in center of screen
-    int16_t prev_x = x, prev_y = y;    // Store previous position for erasing
     
-    draw_cursor(x,y);
-
     int ipc_status, r;
     message msg;
     while(temp){
@@ -89,39 +88,17 @@ int subscribe_interrupts(){
                             struct packet pp;
                             process_packet(&pp, packet_bytes);
                             
-                            prev_x = x;
-                            prev_y = y;
-                            
-                            x += pp.delta_x;
-                            y -= pp.delta_y;  
-                            
-                            // screen bounds
-                            if (x < 0) x = 0;
-                            if ((uint16_t)x >= h_res) x = (int16_t)(h_res - 1);
-                            if (y < 0) y = 0;
-                            if ((uint16_t)y >= v_res) y = (int16_t)(v_res - 1);
-                        
-                            // Temp logic to erase the mouse (drawing black rectangle)
-                            vg_draw_rectangle(prev_x, prev_y, cursor_img.width, cursor_img.height, 0x00);
-                            
-                            draw_cursor(x,y);
-                            
-                            // Check if left click is inside rectangle
-                            if (pp.lb && !pp.rb && !pp.mb) { 
-                                if (x >= 100 && x <= 300 && y >= 100 && y <= 300) {
-                                    printf("Left click detected inside rectangle!\n");
-                                }
-                            }
+                            // Handle cursor movement and clicks using cursor module
+                            cursor_handle_packet(&pp);
                             
                             byte_idx = 0;
                         }
-                    
                     }
 
                     if (msg.m_notify.interrupts & keyboard_rq) {
                         kbc_ih();
-                        if (scancode == 0x81) { 
-                            temp=false;
+                        if (scancode == 0x81) { // ESC key released
+                            temp = false;
                         }
                     }
                     break;
@@ -130,12 +107,13 @@ int subscribe_interrupts(){
             }
         }
     }
-    // attetion to ther order of mouse mught break
+    
+    // Cleanup - attention to the order, mouse might break
     free_allxpm();
-    if(mouse_send_cmd_with_ack(MOUSE_DISABLE_DATA_REPORT)!=0) return 1;
-    if(mouse_unsubscribe()!=0) return 1;
-    if(keyboard_unsubscribe_int()!=0) return 1;
-    if(timer_unsubscribe_int()!=0) return 1;
+    if(mouse_send_cmd_with_ack(MOUSE_DISABLE_DATA_REPORT) != 0) return 1;
+    if(mouse_unsubscribe() != 0) return 1;
+    if(keyboard_unsubscribe_int() != 0) return 1;
+    if(timer_unsubscribe_int() != 0) return 1;
     if (vg_exit() != 0) return 1;
     return 0;
 }
