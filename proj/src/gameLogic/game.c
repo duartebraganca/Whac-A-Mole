@@ -31,3 +31,27 @@ void handle_rules_input (&game game_){
     printf("placeholder for rules input");
 }
 
+
+void load(gameState state) {
+switch(state) {
+    case MENU_STATE:
+        // placeholder for drawing menu xpm
+        printf("Loading menu state\n");
+        break;
+    case MAIN_GAME_STATE:
+        // placeholer
+        printf("Loading main game state\n");
+        break;
+    case SETTINGS_STATE:
+        // placeholer
+        printf("Loading settings state\n");
+        break;
+    case RULES_STATE:
+        // placeholer
+        printf("Loading rules state\n");
+        break;
+    case EXIT_STATE:
+        // placeholer
+        printf("Exiting game\n");
+        break;
+}
