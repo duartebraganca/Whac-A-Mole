@@ -10,7 +10,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "projDrivers/video/video.h"
+#include "labDrivers/video/video_gr.h"
 #include "labDrivers/mouse/mouse.h"
 #include "labDrivers/keyboard/keyboard.h"
 #include "labDrivers/keyboard/kbc.h"
@@ -19,7 +19,7 @@
 #include "utils/utils.h"
 #include "gameLogic/game.h"
 #include "uiElements/cursor.h"
-#include "projDrivers/video/video.h"
+
 
 extern unsigned int timer_counter;
 

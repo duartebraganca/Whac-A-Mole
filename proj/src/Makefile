@@ -11,7 +11,6 @@ PROG=proj
 .PATH: ${.CURDIR}/projDrivers/keyboard
 .PATH: ${.CURDIR}/projDrivers/mouse
 .PATH: ${.CURDIR}/projDrivers/timer
-.PATH: ${.CURDIR}/projDrivers/video
 .PATH: ${.CURDIR}/states
 .PATH: ${.CURDIR}/uiElements
 
@@ -22,7 +21,6 @@ SRCS = proj.c \
        mouse.c \
        timer.c \
        video_gr.c \
-       video.c \
        game.c \
        cursor.c \
        utils.c
