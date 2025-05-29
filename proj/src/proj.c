@@ -17,6 +17,7 @@ int(proj_main_loop)(int argc, char* argv[]) {
   //init video mode
   if (vg_init(0x105) == NULL){
     printf("error initializing video mode");
+    return 1;
   } // in video.c
 
   //sub interrupts
@@ -29,7 +30,8 @@ int(proj_main_loop)(int argc, char* argv[]) {
 
   //init game state in menu
   game _game = {MENU_STATE, true};
-    // load menu state
+
+  // load menu state
   load(_game.currState);
 
   while (game.running){
