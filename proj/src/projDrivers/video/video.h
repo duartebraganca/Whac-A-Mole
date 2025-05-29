@@ -7,9 +7,12 @@
 #include <machine/int86.h>
 #include <sys/mman.h>
 #include <minix/sysutil.h>
-#include "images/cursor.xpm"
+#include "sprites/cursor.xpm"
 
 // global variables
+static void *video_mem;        
+static void *video_mem_sec;
+static unsigned bits_per_pixel;
 extern unsigned h_res;     
 extern unsigned v_res;        
 extern vbe_mode_info_t vmi; 
