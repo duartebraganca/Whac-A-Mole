@@ -15,6 +15,8 @@ xpm_image_t selector_img;
 DifficultyChoice difficulty_choice = DIFFICULTY_EASY; 
 DifficultyChoice previous_difficulty_choice = DIFFICULTY_EASY; 
 
+bool shortcuts_enabled = false; 
+
 void update_selector_position() {
     switch (previous_difficulty_choice) {
         case DIFFICULTY_EASY:

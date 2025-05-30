@@ -71,15 +71,19 @@ void handle_settings_input (game *game_){
         } else if (cursor_inside_box(DIFFICULTY_HARD_X, DIFFICULTY_HARD_Y, DIFFICULTY_HARD_W, HEIGHT)) {
             difficulty_choice = DIFFICULTY_HARD;
             game_settings.difficulty = 3;
-            
             printf("difficulty set to Hard: %d\n", game_settings.difficulty);
+        } else if (cursor_inside_box(SHORTCUT_ON_X, SHORTCUT_ON_Y, SHORTCUT_ON_W, HEIGHT)) {
+            shortcuts_enabled = true;
+            printf("Shortcuts enabled\n");
+        } else if (cursor_inside_box(SHORTCUT_OFF_X, SHORTCUT_OFF_Y, SHORTCUT_OFF_W, HEIGHT)) {
+            shortcuts_enabled = false;
+            printf("Shortcuts disabled\n");
         } else if (cursor_inside_box(BACK_TO_MENU_X, BACK_TO_MENU_Y, BACK_TO_MENU_W, HEIGHT)) {
             printf("returning to menu\n");
             game_->currState = MENU_STATE;
         }
 
         update_selector_position();
-        _cursor.click = false; //pa so deixar uma açao por click por vez (havia um bug q accionava tipo 9 vezes por cada click)
     }
 }
 

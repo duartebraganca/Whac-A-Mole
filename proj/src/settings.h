@@ -64,6 +64,8 @@ typedef enum {
 
 extern DifficultyChoice difficulty_choice;
 
+extern bool shortcuts_enabled;
+
 void draw_settings_menu();
 void update_settings(int mouse_sensitivity, int difficulty);
 void update_selector_position();

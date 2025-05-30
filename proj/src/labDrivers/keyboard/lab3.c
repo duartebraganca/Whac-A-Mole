@@ -12,6 +12,7 @@ extern uint8_t scancode;
 // Timer related variables
 extern unsigned int timer_counter;
 
+extern bool shortcuts_enabled;
 
 
 int(kbd_test_scan)() {
