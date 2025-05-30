@@ -102,6 +102,7 @@ int cursor_update_pos(int16_t newX, int16_t newY) {
         _cursor.y = newY;
         _cursor.needs_redraw = true;
     }
+    printf("cursor at (%d, %d)\n", newX, newY);
     return 0;
 }
 

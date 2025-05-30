@@ -17,7 +17,7 @@ typedef enum {
     MENU_STATE,
     MAIN_GAME_STATE,
     SETTINGS_STATE,
-    RULES_STATE,
+    //RULES_STATE,
     EXIT_STATE
 } gameState;
 
@@ -29,7 +29,7 @@ typedef struct {
 void handle_menu_input (game *game_);
 void handle_game_input (game *game_);
 void handle_settings_input (game *game_);
-void handle_rules_input (game *game_);
+//void handle_rules_input (game *game_);
 
 
 void load(gameState state);

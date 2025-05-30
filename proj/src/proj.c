@@ -118,12 +118,12 @@ int (proj_main_loop)(int argc, char* argv[]) {
             screen_needs_redraw = true;
         }
         break;
-      case RULES_STATE:
-        handle_rules_input(&game_);
-        if (prev_state != game_.currState) {
-            screen_needs_redraw = true;
-        }
-        break;
+      // case RULES_STATE:
+      //   handle_rules_input(&game_);
+      //   if (prev_state != game_.currState) {
+      //       screen_needs_redraw = true;
+      //   }
+      // break;
       case EXIT_STATE:
         game_.running = false;
         break;
