@@ -27,6 +27,7 @@ void handle_menu_input (game *game_){
             printf("Exit button clicked\n");
             game_->currState = EXIT_STATE;
         }
+        _cursor.click = false; // mesma cena q meti no meu handle settings
     }
 }
 
@@ -46,7 +47,7 @@ void handle_settings_input (game *game_){
 
     //settings_input(_cursor, game_); //funçao em settings.c, ainda nao sei se meto diretamente aqui ou se deixo noutra file
 
-    if (_cursor.click && !_cursor.prev_click) { 
+    if (_cursor.click) { 
         if (cursor_inside_box(SENSITIVITY_MINUS_X, SENSITIVITY_MINUS_Y, SENSITIVITY_MINUS_W, SENSITIVITY_MINUS_H)) {
             game_settings.mouse_sensitivity -= 0.05;
             if (game_settings.mouse_sensitivity < 0.3) { 
@@ -72,7 +73,7 @@ void handle_settings_input (game *game_){
             printf("returning to menu\n");
             game_->currState = MENU_STATE;
         }
-        _cursor.click = false;
+        _cursor.click = false; //pa so deixar uma açao por click por vez (havia um bug q accionava tipo 9 vezes por cada click)
     }
 }
 
