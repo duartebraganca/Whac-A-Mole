@@ -59,25 +59,28 @@ void draw_settings_menu() {
 void settings_input(cursor _cursor) {
     if (_cursor.click) { 
         if (cursor_inside_box(SENSITIVITY_MINUS_X, SENSITIVITY_MINUS_Y, SENSITIVITY_MINUS_W, SENSITIVITY_MINUS_H)) {
-            game_settings.mouse_sensitivity -= 0.1;
-            if (game_settings.mouse_sensitivity < 0.5) { 
-                game_settings.mouse_sensitivity = 0.5;
+            game_settings.mouse_sensitivity -= 0.05;
+            if (game_settings.mouse_sensitivity < 0.3) { 
+                game_settings.mouse_sensitivity = 0.3;
             }
-            printf("Mouse Sensitivity decreased: %.3f\n", game_settings.mouse_sensitivity);
+            printf("sensitivity decreased: %.3f\n", game_settings.mouse_sensitivity);
         } else if (cursor_inside_box(SENSITIVITY_PLUS_X, SENSITIVITY_PLUS_Y, SENSITIVITY_PLUS_W, SENSITIVITY_PLUS_H)) {
-            game_settings.mouse_sensitivity += 0.1;
-            printf("Mouse Sensitivity increased: %.3f\n", game_settings.mouse_sensitivity);
+            if (game_settings.mouse_sensitivity > 3) { 
+                game_settings.mouse_sensitivity = 3;
+            }
+            game_settings.mouse_sensitivity += 0.05;
+            printf("sensitivity increased: %.3f\n", game_settings.mouse_sensitivity);
         } else if (cursor_inside_box(DIFFICULTY_EASY_X, DIFFICULTY_EASY_Y, DIFFICULTY_EASY_W, DIFFICULTY_EASY_H)) {
             game_settings.difficulty = 1;
-            printf("Difficulty set to Easy: %d\n", game_settings.difficulty);
+            printf("difficulty set to Easy: %d\n", game_settings.difficulty);
         } else if (cursor_inside_box(DIFFICULTY_MEDIUM_X, DIFFICULTY_MEDIUM_Y, DIFFICULTY_MEDIUM_W, DIFFICULTY_MEDIUM_H)) {
             game_settings.difficulty = 2;
-            printf("Difficulty set to Medium: %d\n", game_settings.difficulty);
+            printf("difficulty set to Medium: %d\n", game_settings.difficulty);
         } else if (cursor_inside_box(DIFFICULTY_HARD_X, DIFFICULTY_HARD_Y, DIFFICULTY_HARD_W, DIFFICULTY_HARD_H)) {
             game_settings.difficulty = 3;
-            printf("Difficulty set to Hard: %d\n", game_settings.difficulty);
+            printf("difficulty set to Hard: %d\n", game_settings.difficulty);
         } else if (cursor_inside_box(BACK_TO_MENU_X, BACK_TO_MENU_Y, BACK_TO_MENU_W, BACK_TO_MENU_H)) {
-            printf("Returning to menu...\n");
+            printf("returning to menu\n");
             // voltar po menu
         }
     }
