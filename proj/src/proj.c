@@ -39,7 +39,7 @@ int (proj_main_loop)(int argc, char* argv[]) {
 
   game game_ = {MENU_STATE, true};
 
-  drawImage(whackMenu_pixmap, &whackMenu_img, 0, 0);
+  load(game_.currState);
   
   cursor_save_background();
   cursor_draw();

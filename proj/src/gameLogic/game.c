@@ -49,7 +49,7 @@ void handle_game_input (game *game_){
 
     //game logic (placeholder for now)
     if (_cursor.click)
-     game_->currState = MENU_STATE;
+     game_->currState = MENU_STATE;     
 }
 
 void handle_settings_input (game *game_){
@@ -68,6 +68,7 @@ switch(state) {
     case MENU_STATE:
         // placeholder for drawing menu xpm
         printf("Loading menu state\n");
+        drawImage(whackMenu_pixmap, &whackMenu_img, 0, 0);
         break;
     case MAIN_GAME_STATE:
         // placeholer
