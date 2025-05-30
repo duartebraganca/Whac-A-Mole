@@ -7,7 +7,7 @@
 #include "proj.h"
 
 typedef struct {
-    int mouse_sensitivity;
+    float mouse_sensitivity;
     int difficulty;
 } Settings;
 
