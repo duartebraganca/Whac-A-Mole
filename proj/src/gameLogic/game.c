@@ -53,7 +53,6 @@ void handle_game_input (game *game_){
 }
 
 void handle_settings_input (game *game_){
-    printf("loading settings input \n");
 
     settings_input(_cursor); //funçao em settings.c, ainda nao sei se meto diretamente aqui ou se deixo noutra file
 }

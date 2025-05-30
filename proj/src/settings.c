@@ -44,7 +44,7 @@ Settings game_settings = {1, 1};
 
 
 void draw_settings_menu() {
-    vg_draw_rectangle(100, 100, 600, 400, 0xFFFFFF); // background
+    vg_draw_rectangle(0, 0, h_res, v_res, 0xFFFFFF); // background
 
     vg_draw_rectangle(SENSITIVITY_MINUS_X, SENSITIVITY_MINUS_Y, SENSITIVITY_MINUS_W, SENSITIVITY_MINUS_H, 0xAAAAAA); // sensitivity minus
     vg_draw_rectangle(SENSITIVITY_PLUS_X, SENSITIVITY_PLUS_Y, SENSITIVITY_PLUS_W, SENSITIVITY_PLUS_H, 0xAAAAAA); // sensitivity plus
