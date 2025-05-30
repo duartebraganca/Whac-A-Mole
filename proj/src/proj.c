@@ -86,8 +86,8 @@ int (proj_main_loop)(int argc, char* argv[]) {
                         struct packet pp;
                         process_packet(&pp, packet_bytes);
                         cursor_handle_packet(&pp);
-                        drawImage(mole_icon_pixmap, &mole_icon_img, 200, 200);
-                        drawImage(quit_button_pixmap, &quit_button_img, 500, 500);
+                        // drawImage(mole_icon_pixmap, &mole_icon_img, 200, 200);
+                        // drawImage(quit_button_pixmap, &quit_button_img, 500, 500);
                         
                         prev_x = x;
                         prev_y = y;
@@ -103,6 +103,8 @@ int (proj_main_loop)(int argc, char* argv[]) {
 
 
                         draw_cursor(x,y);
+                        //TODO FIX: erase cursor of previous space to avoid trailing
+                        erase_cursor(x,y);
 
                         byte_idx = 0;
                     }

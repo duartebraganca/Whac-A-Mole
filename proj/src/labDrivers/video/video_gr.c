@@ -175,9 +175,9 @@ int draw_xpm(uint8_t* pixmap, xpm_image_t* img, uint16_t x, uint16_t y) {
             uint32_t vram = ((y + row) * h_res + (x + col)) * 3;
 
             // (assuming black = transparent) <- CAUSING ISSUES WITH MENU LOAD
-            // if (pixmap[px] == 0 && pixmap[px+1] == 0 && pixmap[px+2] == 0) {
-            //     continue;
-            // }
+            if (pixmap[px] == 0 && pixmap[px+1] == 0 && pixmap[px+2] == 0) {
+                continue;
+            }
 
             // RGB order
             video_mem[vram]     = pixmap[px];     // R
@@ -197,7 +197,7 @@ void free_xpm(uint8_t* pixmap) {
 }
 
 void load_allxpm(){
-    // cursor_pixmap = load_xpm((xpm_map_t)cursor_xpm, &cursor_img);
+    cursor_pixmap = load_xpm((xpm_map_t)cursor_xpm, &cursor_img);
     // quit_button_pixmap = load_xpm((xpm_map_t)quit_button, &quit_button_img);
     // mole_icon_pixmap = load_xpm((xpm_map_t)mole_icon, &mole_icon_img);
     whackMenu_pixmap = load_xpm((xpm_map_t)whackMenu, &whackMenu_img);
@@ -213,4 +213,5 @@ void drawImage(uint8_t* pixmap, xpm_image_t* img, int16_t x, int16_t y) {
 
 void free_allxpm(){
     free_xpm(cursor_pixmap);
+    free_xpm(whackMenu_pixmap);
 }
