@@ -15,6 +15,7 @@
 #include "sprites/hammerCursorClick.xpm"
 
 // global variables
+extern uint8_t *video_mem;
 extern unsigned h_res;     
 extern unsigned v_res;        
 extern vbe_mode_info_t vmi; 

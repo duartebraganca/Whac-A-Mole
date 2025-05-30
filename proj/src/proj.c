@@ -35,16 +35,12 @@ int (proj_main_loop)(int argc, char* argv[]) {
   // load all xpm to mem - faster rendering
   load_allxpm();
 
-  // init cursor
   cursor_init();
 
-  // init game state in menu
   game game_ = {MENU_STATE, true};
 
-  // Draw initial menu state
   drawImage(whackMenu_pixmap, &whackMenu_img, 0, 0);
   
-  // Initial cursor draw (save background and draw cursor)
   cursor_save_background();
   cursor_draw();
 
@@ -141,7 +137,7 @@ int (proj_main_loop)(int argc, char* argv[]) {
     }
   }
 
-  // Cleanup
+  // cleanup
   cursor_cleanup();
   free_allxpm();
   unsubscribe_interrupts();

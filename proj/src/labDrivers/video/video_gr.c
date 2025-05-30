@@ -6,7 +6,7 @@
 #include <minix/sysutil.h>
 
 
-static uint8_t *video_mem;   
+uint8_t *video_mem;   
 unsigned h_res;       
 unsigned v_res;        
 static unsigned bits_per_pixel; 

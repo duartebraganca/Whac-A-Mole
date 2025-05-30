@@ -30,7 +30,7 @@ int cursor_init(void) {
     _cursor.prev_click = false;
     _cursor.needs_redraw = true;
     
-    // Allocate background buffer for the largest cursor size
+    // allocate bg buffer
     _cursor.bg_width = (hammerCursor_img.width > hammerCursorClick_img.width) ? 
                        hammerCursor_img.width : hammerCursorClick_img.width;
     _cursor.bg_height = (hammerCursor_img.height > hammerCursorClick_img.height) ? 
@@ -57,14 +57,13 @@ void cursor_save_background(void) {
     
     uint16_t width = _cursor.click ? hammerCursorClick_img.width : hammerCursor_img.width;
     uint16_t height = _cursor.click ? hammerCursorClick_img.height : hammerCursor_img.height;
-    
-    // Ensure we don't read outside screen bounds
-    uint16_t max_width = (_cursor.x + width > h_res) ? h_res - _cursor.x : width;
-    uint16_t max_height = (_cursor.y + height > v_res) ? v_res - _cursor.y : height;
+
+    uint16_t max_width = ((uint16_t)_cursor.x + width > h_res) ? h_res - (uint16_t)_cursor.x : width;
+    uint16_t max_height = ((uint16_t)_cursor.y + height > v_res) ? v_res - (uint16_t)_cursor.y : height;
     
     for (uint16_t row = 0; row < max_height; row++) {
         for (uint16_t col = 0; col < max_width; col++) {
-            uint32_t screen_offset = ((_cursor.y + row) * h_res + (_cursor.x + col)) * 3;
+            uint32_t screen_offset = (((uint16_t)_cursor.y + row) * h_res + ((uint16_t)_cursor.x + col)) * 3;
             uint32_t buffer_offset = (row * _cursor.bg_width + col) * 3;
             
             _cursor.background_buffer[buffer_offset]     = video_mem[screen_offset];     // R
@@ -80,13 +79,12 @@ void cursor_restore_background(void) {
     uint16_t width = _cursor.prev_click ? hammerCursorClick_img.width : hammerCursor_img.width;
     uint16_t height = _cursor.prev_click ? hammerCursorClick_img.height : hammerCursor_img.height;
     
-    // Ensure we don't write outside screen bounds
-    uint16_t max_width = (_cursor.prev_x + width > h_res) ? h_res - _cursor.prev_x : width;
-    uint16_t max_height = (_cursor.prev_y + height > v_res) ? v_res - _cursor.prev_y : height;
+    uint16_t max_width = ((uint16_t)_cursor.prev_x + width > h_res) ? h_res - (uint16_t)_cursor.prev_x : width;
+    uint16_t max_height = ((uint16_t)_cursor.prev_y + height > v_res) ? v_res - (uint16_t)_cursor.prev_y : height;
     
     for (uint16_t row = 0; row < max_height; row++) {
         for (uint16_t col = 0; col < max_width; col++) {
-            uint32_t screen_offset = ((_cursor.prev_y + row) * h_res + (_cursor.prev_x + col)) * 3;
+            uint32_t screen_offset = (((uint16_t)_cursor.prev_y + row) * h_res + ((uint16_t)_cursor.prev_x + col)) * 3;
             uint32_t buffer_offset = (row * _cursor.bg_width + col) * 3;
             
             video_mem[screen_offset]     = _cursor.background_buffer[buffer_offset];     // R
@@ -126,15 +124,12 @@ void cursor_draw(void) {
 void cursor_update_display(void) {
     if (!_cursor.needs_redraw) return;
     
-    // Restore previous background
     if (_cursor.prev_x != _cursor.x || _cursor.prev_y != _cursor.y || _cursor.prev_click != _cursor.click) {
         cursor_restore_background();
     }
-    
-    // Save new background
+
     cursor_save_background();
-    
-    // Draw cursor at new position
+
     cursor_draw();
     
     _cursor.needs_redraw = false;
@@ -148,8 +143,7 @@ bool cursor_inside_box(int16_t boxX, int16_t boxY, int16_t boxW, int16_t boxH) {
 void cursor_handle_movement(int16_t change_in_x, int16_t change_in_y) {
     int16_t new_x = _cursor.x + change_in_x;
     int16_t new_y = _cursor.y - change_in_y;
-    
-    // Check screen bounds
+
     if (new_x < 0) 
         new_x = 0;
     if ((uint16_t)new_x >= h_res) 
