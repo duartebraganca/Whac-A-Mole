@@ -13,7 +13,7 @@ extern uint8_t* moleDown_pixmap;
 extern xpm_image_t moleDown_img;
 
 // mole pos
-static const mole_position mole_positions[MOLE_NUM] = {
+mole_position mole_positions[MOLE_NUM] = {
     {150, 200},  
     {400, 200},  
     {650, 200},  

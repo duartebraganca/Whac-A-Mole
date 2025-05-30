@@ -133,22 +133,23 @@ void handle_mole_shortcuts(uint8_t scancode) {
 
     switch (scancode) {
         case 0x10: // Q key
-            cursor_update_pos(MOLE_HOLE_1_X, MOLE_HOLE_1_Y);
+            cursor_update_pos(mole_positions[0].x, mole_positions[0].y);
+            printf("Shortcut to mole 1 activated\n");
             break;
         case 0x11: // W key
-            cursor_update_pos(MOLE_HOLE_2_X, MOLE_HOLE_2_Y);
+            cursor_update_pos(mole_positions[1].x, mole_positions[1].y);
             break;
         case 0x12: // E key
-            cursor_update_pos(MOLE_HOLE_3_X, MOLE_HOLE_3_Y);
+            cursor_update_pos(mole_positions[2].x, mole_positions[2].y);
             break;
         case 0x1E: // A key
-            cursor_update_pos(MOLE_HOLE_4_X, MOLE_HOLE_4_Y);
+            cursor_update_pos(mole_positions[3].x, mole_positions[3].y);
             break;
         case 0x1F: // S key
-            cursor_update_pos(MOLE_HOLE_5_X, MOLE_HOLE_5_Y);
+            cursor_update_pos(mole_positions[4].x, mole_positions[4].y);
             break;
         case 0x20: // D key
-            cursor_update_pos(MOLE_HOLE_6_X, MOLE_HOLE_6_Y);
+            cursor_update_pos(mole_positions[5].x, mole_positions[5].y);
             break;
         default:
             break;

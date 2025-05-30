@@ -5,6 +5,9 @@
 #include <stdint.h>
 #include "uiElements/cursor.h"
 #include "proj.h"
+#include "projDrivers/keyboard/keyboard.h"
+#include "projDrivers/keyboard/kbc.h"
+#include "projDrivers/keyboard/i8042.h"
 #include "labDrivers/video/video_gr.h"
 
 //sensitivity buttons

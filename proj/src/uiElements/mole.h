@@ -7,6 +7,9 @@
 #include <lcom/lcf.h>
 #include "../projDrivers/video/video.h"
 #include "../labDrivers/mouse/mouse.h"  
+#include "projDrivers/keyboard/keyboard.h"
+#include "projDrivers/keyboard/kbc.h"
+#include "projDrivers/keyboard/i8042.h"
 
 #define MOLE_NUM 6 
 #define MOLE_WIDTH 256
@@ -35,6 +38,8 @@ typedef struct {
 typedef struct {
     int16_t x, y;
 } mole_position;
+
+extern mole_position mole_positions[MOLE_NUM];
 
 typedef struct {
     difficulty difficulty;
