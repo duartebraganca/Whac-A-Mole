@@ -41,6 +41,11 @@ extern xpm_image_t whackMenu_img;
 extern uint8_t* hammerCursor_pixmap;
 extern xpm_image_t hammerCursor_img;
 
+extern uint8_t* settings_screen_pixmap;
+extern xpm_image_t settings_screen_img;
+extern uint8_t* selector_pixmap;
+extern xpm_image_t selector_img;
+
 #define TIME_LIMIT 300
 #endif
 

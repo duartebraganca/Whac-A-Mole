@@ -14,6 +14,8 @@
 #include "sprites/hammerCursorClick.xpm"
 #include "sprites/moleUp.xpm"
 #include "sprites/moleDown.xpm"
+#include "sprites/settings_screen.xpm"
+#include "sprites/selector.xpm"
 
 // global variables
 extern uint8_t *video_mem;
@@ -32,6 +34,11 @@ extern uint8_t* moleUp_pixmap;
 extern xpm_image_t moleUp_img;
 extern uint8_t* moleDown_pixmap;
 extern xpm_image_t moleDown_img;
+
+extern uint8_t* settings_screen_pixmap;
+extern xpm_image_t settings_screen_img;
+extern uint8_t* selector_pixmap;
+extern xpm_image_t selector_img;
 
 // Function prototypes
 void *(vg_init)(uint16_t mode);

@@ -29,6 +29,11 @@ xpm_image_t moleUp_img;
 uint8_t* moleDown_pixmap;
 xpm_image_t moleDown_img;
 
+extern uint8_t* settings_screen_pixmap;
+extern xpm_image_t settings_screen_img;
+extern uint8_t* selector_pixmap;
+extern xpm_image_t selector_img;
+
 int (vg_set_palette_entry)(uint8_t index, uint32_t color) {
     reg86_t reg86;
 
@@ -228,6 +233,8 @@ void load_allxpm(){
     quit_button_pixmap = load_xpm((xpm_map_t)quit_button, &quit_button_img);
     moleUp_pixmap = load_xpm((xpm_map_t)moleUp, &moleUp_img);
     moleDown_pixmap = load_xpm((xpm_map_t)moleDown, &moleDown_img);
+    settings_screen_pixmap = load_xpm((xpm_map_t)settings_screen_xpm, &settings_screen_img);
+    selector_pixmap = load_xpm((xpm_map_t)selector_xpm, &selector_img);
 }
 
 void drawImage(uint8_t* pixmap, xpm_image_t* img, int16_t x, int16_t y) {
@@ -242,4 +249,6 @@ void free_allxpm(){
     free_xpm(quit_button_pixmap);
     free_xpm(moleUp_pixmap);
     free_xpm(moleDown_pixmap);
+    free_xpm(settings_screen_pixmap);
+    free_xpm(selector_pixmap);
 }

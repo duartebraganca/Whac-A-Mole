@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include "uiElements/cursor.h"
 #include "proj.h"
+#include "labDrivers/video/video_gr.h"
 
 //sensitivity buttons
 
