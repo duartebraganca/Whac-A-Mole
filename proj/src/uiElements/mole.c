@@ -11,7 +11,7 @@ extern uint8_t* moleUp_pixmap;
 extern xpm_image_t moleUp_img;
 extern uint8_t* moleDown_pixmap;
 extern xpm_image_t moleDown_img;
-// ADD BG PIXMAP HERE 
+// ADD BG PIXMAP HERE
 
 
 static const mole_position mole_positions[MOLE_NUM] = {
@@ -24,6 +24,16 @@ static const int time_up_durations[3][2] = {
     {120, 240}, // MEDIUM 2-4 secs
     {60, 180}   // HARD 1-3 secs
 };
+
+// NEW: Draw the complete game background
+void moles_draw_game_background() {
+    // REPLACE WITH BG XPM
+    vg_draw_rectangle(0, 0, 1024, 768, 0x000000); // 1024 × 768 rez
+    
+    for (int i = 0; i < MOLE_NUM; i++) {
+        mole_draw_background(i);
+    }
+}
 
 void mole_draw_background(int mole_index) {
     if (mole_index < 0 || mole_index >= MOLE_NUM) return;
@@ -38,6 +48,7 @@ void mole_draw_state(int mole_index, bool up_state) {
     
     mole* m = &moles[mole_index];
     
+    mole_draw_background(mole_index);
     if (up_state) {
         draw_xpm_transparent(moleUp_pixmap, &moleUp_img, m->x, m->y);
     } else {
@@ -51,6 +62,8 @@ void moles_init(difficulty diff) {
     game_config.player_won = false;
     
     srand(time(NULL));
+
+    moles_draw_game_background();
     
     // init all moles in down state
     for (int i = 0; i < MOLE_NUM; i++) {
@@ -61,6 +74,8 @@ void moles_init(difficulty diff) {
         moles[i].next_up_time = rand() % 300 + 60; // get up randomly at 1-5 secs
         moles[i].time_to_stay_up = 0;
     }
+    
+    // Now draw all moles in their initial state
     moles_draw_all();
 }
 
@@ -69,15 +84,13 @@ void moles_update() {
     
     for (int i = 0; i < MOLE_NUM; i++) {
         mole* m = &moles[i];
-        mole_state prev_state = m->state;
         
         switch (m->state) {
             case MOLE_DOWN:
                 m->timer++;
                 // check if its time to switch to upstate
                 if (m->timer >= m->next_up_time) {
-                    mole_draw_background(i);
-                    
+                    // FIXED: State transition with proper drawing
                     m->state = MOLE_UP;
                     m->timer = 0;
                     
@@ -86,6 +99,7 @@ void moles_update() {
                     int max_time = time_up_durations[game_config.difficulty][1];
                     m->time_to_stay_up = rand() % (max_time - min_time + 1) + min_time;
                     
+                    // Draw the mole in up state (background is drawn in mole_draw_state)
                     mole_draw_state(i, true);
                 }
                 break;
@@ -94,6 +108,14 @@ void moles_update() {
                 m->timer++;
                 // check if user was too slow
                 if (m->timer >= m->time_to_stay_up) {
+                    // FIXED: Smooth transition to down state
+                    m->state = MOLE_DOWN;
+                    m->timer = 0;
+                    m->next_up_time = rand() % 240 + 120; // random 2-4 sec delay
+                    
+                    // Draw mole in down state
+                    mole_draw_state(i, false);
+                    
                     // game over
                     game_config.game_over = true;
                     game_config.player_won = false;
@@ -110,7 +132,7 @@ void moles_update() {
                     m->timer = 0;
                     m->next_up_time = rand() % 240 + 120; // random 2-4 sec delay
                     
-                    // draw down
+                    // FIXED: Ensure proper redraw (background is handled in mole_draw_state)
                     mole_draw_state(i, false);
                 }
                 break;
@@ -134,10 +156,7 @@ bool mole_check_collision(int16_t cursor_x, int16_t cursor_y) {
                 m->state = MOLE_HIT;
                 m->timer = 0;
                 
-                // remove up state by drawing bg
-                mole_draw_background(i);
-                
-                // draw down state
+                // FIXED: Single draw call with proper background handling
                 mole_draw_state(i, false);
                 
                 return true;
@@ -164,9 +183,11 @@ void moles_draw_all() {
 }
 
 void moles_cleanup() {
-    // clear all mole areas
+
+    moles_draw_game_background();
+    
+    // Reset all mole states
     for (int i = 0; i < MOLE_NUM; i++) {
-        mole_draw_background(i);
         moles[i].state = MOLE_DOWN;
         moles[i].timer = 0;
         moles[i].next_up_time = 0;

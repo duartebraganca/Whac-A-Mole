@@ -57,5 +57,6 @@ bool moles_is_game_over();
 bool moles_player_won();
 void moles_set_player_won();
 void moles_set_difficulty(difficulty diff);
+void mole_draw_background(int mole_index); 
 
 #endif

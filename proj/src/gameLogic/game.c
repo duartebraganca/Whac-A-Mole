@@ -1,10 +1,8 @@
 #include "game.h"
 #include "uiElements/cursor.h"
 
-//remover este commentario mas acho q ter isto assim definido acaba por facilitar apesar de ficar ganda textao
 #define BUTTON_W 150
 #define BUTTON_H 100
-
 #define START_BUTTON_X 200
 #define START_BUTTON_Y 450
 #define EXIT_BUTTON_X 400
@@ -12,8 +10,7 @@
 #define SETTINGS_BUTTON_X 600
 #define SETTINGS_BUTTON_Y 450
 
-void handle_menu_input (game *game_){
-    // check if cursor is inside menu boxes
+void handle_menu_input(game *game_) {
     if (_cursor.click) {
         if (cursor_inside_box(START_BUTTON_X, START_BUTTON_Y, BUTTON_W, BUTTON_H)) {
             printf("Start button clicked\n");
@@ -30,45 +27,45 @@ void handle_menu_input (game *game_){
     }
 }
 
-void handle_game_input (game *game_){
-
+void handle_game_input(game *game_) {
+    // Only handle input if game is active
     if (moles_is_game_over()) {
+        // Allow ESC to return to menu from game over screen
         return; 
     }
 
-    //game logic
+    // Check for mole collisions on click
     if (_cursor.click) {
         mole_check_collision(_cursor.x, _cursor.y);
     }
 }
 
-void handle_settings_input (game *game_){
+void handle_settings_input(game *game_) {
     printf("loading settings input \n");
-
-    settings_input(_cursor); //funçao em settings.c, ainda nao sei se meto diretamente aqui ou se deixo noutra file
+    // Implement settings logic here
+    settings_input(_cursor);
 }
 
 void load(gameState state) {
     switch(state) {
         case MENU_STATE:
-            // placeholder for drawing menu xpm
             drawImage(whackMenu_pixmap, &whackMenu_img, 0, 0);
             break;
+            
         case MAIN_GAME_STATE:
-            vg_draw_rectangle(0, 0, h_res, v_res, 0x228B22); // REPLCE WITH BG XPM
+            // Draw background once
+            vg_draw_rectangle(0, 0, h_res, v_res, 0x228B22); // REPLACE WITH BG XPM
             
-            moles_init(MEDIUM); // TODO: INJECT FROM SETTINGS
-            
-            moles_draw();
+            // Initialize moles (NEED TO FETCH DIFFICULTY FROM SETTINGS, INJECT HERE)
+            moles_init(MEDIUM);
             break;
 
         case SETTINGS_STATE:
-            // placeholder
             draw_settings_menu();
             printf("Loading settings state\n");
             break;
+            
         case EXIT_STATE:
-            // placeholder
             printf("Exiting game\n");
             break;
     }
