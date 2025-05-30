@@ -1,5 +1,5 @@
 /* XPM */
-static char * moleUP_xpm[] = {
+static char * moleUp[] = {
 "256 256 2255 2",
 "  	c #000000",
 ". 	c #1E1611",

@@ -1,5 +1,5 @@
 /* XPM */
-static char * moleDown_xpm[] = {
+static char * moleDown[] = {
 "256 256 700 2",
 "  	c #000000",
 ". 	c #070503",
