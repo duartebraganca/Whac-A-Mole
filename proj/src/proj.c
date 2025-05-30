@@ -70,20 +70,10 @@ int (proj_main_loop)(int argc, char* argv[]) {
       printf("driver_receive failed with: %d\n", r);
       continue;
     }
-
-    // VASCO NAO MEXI NESTA FUNCAO SO A TROQUEI DE LUGAR DEPOIS FAZ DELA O Q QUISERES 
+    
     if (is_ipc_notify(ipc_status)) {
         switch (_ENDPOINT_P(msg.m_source)) {
             case HARDWARE:
-                // Timer interrupt
-                if (msg.m_notify.interrupts & timer_rq) {
-                    timer_int_handler();
-                    if (timer_counter >= 60 * sys_hz()) { // check for x seconds inactivity
-                            printf("10 seconds passed\n");
-                            temp = false;
-                        }
-                }
-
                 // Mouse interrupt
                 if (msg.m_notify.interrupts & mouse_rq) {
                     mouse_ih();
