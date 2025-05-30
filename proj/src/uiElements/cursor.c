@@ -58,3 +58,9 @@ void cursor_handle_packet(struct packet *pp) {
     // handle mouse click
     set_click_state(pp->lb);
 }
+
+// TODO:
+
+// MIGRATE THE LOGIC IN PROJ.C OF THE CURSOR IN HERE (DRAWING ETC)
+
+// IMPLEMENT A FUNCTION THAT CHECKS IF THE CURSOR IS BEING CLICKED AND CHANGES DEFAULT SPRITE (hammerCursor.xpm to hammerCursorClick.xpm)

@@ -11,6 +11,7 @@
 #include "sprites/quit_button.xpm"
 #include "sprites/whack.xpm"
 #include "sprites/whackMenu.xpm"
+#include "sprites/hammerCursor.xpm"
 
 // global variables
 extern unsigned h_res;     
@@ -20,6 +21,8 @@ extern uint8_t* cursor_pixmap;
 extern xpm_image_t cursor_img;
 extern uint8_t* mole_icon_pixmap;
 extern xpm_image_t mole_icon_img;
+extern uint8_t* hammerCursor_pixmap;
+extern xpm_image_t hammerCursor_img;
 
 // Function prototypes
 void *(vg_init)(uint16_t mode);

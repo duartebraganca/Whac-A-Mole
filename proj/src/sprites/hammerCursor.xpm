@@ -1,5 +1,5 @@
 /* XPM */
-static char * hammerCursor_xpm[] = {
+static char * hammerCursor[] = {
 "32 32 94 2",
 "  	c None",
 ". 	c #603F2F",
