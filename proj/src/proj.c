@@ -31,7 +31,6 @@ int (proj_main_loop)(int argc, char* argv[]) {
   
   int mouse_rq = BIT(mouse_bit_no);
   int keyboard_rq = BIT(keyboard_bit_no);
-  int timer_rq = BIT(timer_bit_no);
 
   //load all xpm to mem - faster rendering
   load_allxpm();
@@ -48,16 +47,16 @@ int (proj_main_loop)(int argc, char* argv[]) {
   // mouse packet variables 
   uint8_t packet_bytes[3];
   uint8_t byte_idx = 0;
-    bool temp = true;
 
     int16_t x= (int16_t)(h_res/2);
     int16_t y= (int16_t)(v_res/2);  
     int16_t prev_x = x, prev_y = y; 
     
     draw_cursor(x,y); // Draw initial cursor at center
-    drawImage(quit_button_pixmap, &quit_button_img, 500, 500);
-    drawImage(mole_icon_pixmap, &mole_icon_img, 200, 200); 
-    drawImage(quit_button_pixmap, &quit_button_img, 500, 500);
+    drawImage(whackMenu_pixmap, &whackMenu_img, 0, 0);
+    // drawImage(quit_button_pixmap, &quit_button_img, 500, 500);
+    // drawImage(mole_icon_pixmap, &mole_icon_img, 200, 200); 
+    // drawImage(quit_button_pixmap, &quit_button_img, 500, 500);
 
   int ipc_status, r;
   message msg;
@@ -70,7 +69,7 @@ int (proj_main_loop)(int argc, char* argv[]) {
       printf("driver_receive failed with: %d\n", r);
       continue;
     }
-    
+
     if (is_ipc_notify(ipc_status)) {
         switch (_ENDPOINT_P(msg.m_source)) {
             case HARDWARE:

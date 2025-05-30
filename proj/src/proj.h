@@ -35,6 +35,7 @@ extern uint8_t* quit_button_pixmap;
 extern xpm_image_t quit_button_img;
 extern uint8_t* mole_icon_pixmap;
 extern xpm_image_t mole_icon_img;
-
+extern uint8_t* whackMenu_pixmap;
+extern xpm_image_t whackMenu_img;
 #endif
 

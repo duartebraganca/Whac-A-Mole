@@ -10,6 +10,7 @@
 #include "sprites/cursor.xpm"
 #include "sprites/quit_button.xpm"
 #include "sprites/whack.xpm"
+#include "sprites/whackMenu.xpm"
 
 // global variables
 extern unsigned h_res;     
