@@ -46,7 +46,7 @@ void handle_settings_input (game *game_){
 
     //settings_input(_cursor, game_); //funçao em settings.c, ainda nao sei se meto diretamente aqui ou se deixo noutra file
 
-    if (_cursor.click) { 
+    if (_cursor.click && !_cursor.prev_click) { 
         if (cursor_inside_box(SENSITIVITY_MINUS_X, SENSITIVITY_MINUS_Y, SENSITIVITY_MINUS_W, SENSITIVITY_MINUS_H)) {
             game_settings.mouse_sensitivity -= 0.05;
             if (game_settings.mouse_sensitivity < 0.3) { 
@@ -70,9 +70,9 @@ void handle_settings_input (game *game_){
             printf("difficulty set to Hard: %d\n", game_settings.difficulty);
         } else if (cursor_inside_box(BACK_TO_MENU_X, BACK_TO_MENU_Y, BACK_TO_MENU_W, BACK_TO_MENU_H)) {
             printf("returning to menu\n");
-            // voltar po menu
             game_->currState = MENU_STATE;
         }
+        _cursor.click = false;
     }
 }
 
