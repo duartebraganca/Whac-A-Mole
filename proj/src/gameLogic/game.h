@@ -19,8 +19,7 @@
 #include "labDrivers/keyboard/i8042.h"
 #include "projDrivers/timer/i8254.h"
 #include "utils/utils.h"
-#include "gameLogic/game.h"
-#include "uiElements/cursor.h"
+
 #include "uiElements/mole.h"
 
 extern unsigned int timer_counter;
