@@ -4,19 +4,44 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "labDrivers/video/video_gr.h"
+
+#define MOLE_NUM 6 
+#define MOLE_WIDTH 256
+#define MOLE_HEIGHT 256
+
 struct packet; 
+
+// global TIME UP OPTIONS (EASY / MEDIUM / HARD) -> changeable in settings
+typedef emum {
+    EASY = 0,
+    MEDIUM = 1,
+    HARD = 2
+} difficulty;
 
 typedef struct {
     int16_t x, y;
     bool hammered;
     bool visible;
     int time_up; //will be randomized
-    bool gameOver;
+    int current_time;             
+    int next_appearance_time;     
+    bool animation_cycle_complete;
 } mole;
+
+typedef struct {
+    int16_t x, y;
+} mole_position;
+
+typedef struct {
+    difficulty_level difficulty;
+    bool game_over;
+} mole_game_config;
 
 // global MOLE
 
-// global TIME UP OPTIONS (EASY / MEDIUM / HARD) -> changeable in settings
+extern mole moles[NUM_MOLES];
+extern mole_game_config gameConfig;
 
 //function declarations
+
 #endif
