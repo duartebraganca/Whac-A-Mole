@@ -25,6 +25,7 @@ typedef struct {
     int16_t x, y;
     bool hammered;
     bool visible;
+    bool prev_visible;            
     int time_up; //will be randomized
     int current_time;             
     int next_appearance_time;     
@@ -38,12 +39,12 @@ typedef struct {
 typedef struct {
     difficulty difficulty;
     bool game_over;
+    bool player_won;              
 } mole_game_config;
 
 // global MOLE
-
 extern mole moles[MOLE_NUM];
-extern mole_game_config gameConfig;
+extern mole_game_config game_config;
 
 //function declarations
 void moles_init(difficulty difficulty);
@@ -57,6 +58,8 @@ bool moles_check_game_over();
 void moles_cleanup();
 
 bool moles_is_game_over();
+bool moles_player_won();        
+void moles_set_player_won();     
 
 void moles_set_difficulty(difficulty difficulty); // called by settings state
 

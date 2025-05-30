@@ -4,17 +4,15 @@
 #include <stdlib.h>
 #include <time.h>
 
-// Global variables
 mole moles[MOLE_NUM];
-mole_game_config game_config = {MEDIUM, false};
+mole_game_config game_config = {MEDIUM, false, false};
 
-// XPM pixmaps (you'll need to load these in load_allxpm())
 extern uint8_t* moleUp_pixmap;
 extern xpm_image_t moleUp_img;
 extern uint8_t* moleDown_pixmap;
 extern xpm_image_t moleDown_img;
 
-// Mole positions on screen (adjust these based on your background)
+// mole pos
 static const mole_position mole_positions[MOLE_NUM] = {
     {150, 200},  
     {400, 200},  
@@ -24,7 +22,7 @@ static const mole_position mole_positions[MOLE_NUM] = {
     {650, 400}   
 };
 
-// Time up durations for different difficulty levels (in game ticks/frames)
+// diferent time ups for each dificulty
 static const int time_up_durations[3][2] = {
     {180, 300}, // EASY 3-5 secs
     {120, 240}, // MEDIUM 2-4 secs
@@ -34,15 +32,17 @@ static const int time_up_durations[3][2] = {
 void moles_init(difficulty difficulty) {
     game_config.difficulty = difficulty;
     game_config.game_over = false;
+    game_config.player_won = false;
 
     srand(time(NULL));
     
-    // init modes
+    // init moles
     for (int i = 0; i < MOLE_NUM; i++) {
         moles[i].x = mole_positions[i].x;
         moles[i].y = mole_positions[i].y;
         moles[i].hammered = false;
         moles[i].visible = false;
+        moles[i].prev_visible = false; 
         moles[i].time_up = 0;
         moles[i].current_time = 0;
         moles[i].animation_cycle_complete = false;
@@ -57,6 +57,9 @@ void moles_update() {
     
     for (int i = 0; i < MOLE_NUM; i++) {
         mole* currMole = &moles[i];
+        
+        // backlog previous mole state
+        currMole->prev_visible = currMole->visible;
         
         if (!currMole->visible && !currMole->hammered) {
             // if mole hiding, check if its time to show up
@@ -76,8 +79,10 @@ void moles_update() {
                 
                 // check if mole was hit and trigger gameover if not
                 if (!currMole->hammered) {
-                    // TODO inflict game over
-                    printf("Mole %d escaped!\n", i);
+                    // game over
+                    game_config.game_over = true;
+                    game_config.player_won = false;
+                    return;
                 }
             }
         }
@@ -99,7 +104,7 @@ void mole_appear(int mole_index) {
     currMole->current_time = 0;
     currMole->animation_cycle_complete = false;
     
-    // fetch dificulty time settings and randomize it
+    // fetch difficulty time settings and randomize it
     int min_time = time_up_durations[game_config.difficulty][0];
     int max_time = time_up_durations[game_config.difficulty][1];
     currMole->time_up = rand() % (max_time - min_time + 1) + min_time;
@@ -153,12 +158,18 @@ void moles_draw() {
     for (int i = 0; i < MOLE_NUM; i++) {
         mole* currMole = &moles[i];
         
+        // Clear previous mole state by drawing background color
+        if (currMole->prev_visible != currMole->visible) {
+            // redraw bg when changing state 
+            vg_draw_rectangle(currMole->x, currMole->y, MOLE_WIDTH, MOLE_HEIGHT, 0x228B22); // REPLACE BY XPM
+        }
+        
         if (currMole->visible && !currMole->hammered) {
             // mole is up
             draw_xpm_transparent(moleUp_pixmap, &moleUp_img, 
                                currMole->x, currMole->y);
         } else {
-            // mole is down
+            // mole is down - always show the down state
             draw_xpm_transparent(moleDown_pixmap, &moleDown_img, 
                                currMole->x, currMole->y);
         }
@@ -166,20 +177,14 @@ void moles_draw() {
 }
 
 bool moles_check_game_over() {
-    for (int i = 0; i < MOLE_NUM; i++) {
-        if (moles[i].animation_cycle_complete && !moles[i].hammered) {
-            printf ("game over \n");
-            return true; //mole escaped
-        }
-    }
-    
-    return false;
+    return game_config.game_over;
 }
 
 void moles_cleanup() {
     // reset moles
     for (int i = 0; i < MOLE_NUM; i++) {
         moles[i].visible = false;
+        moles[i].prev_visible = false;
         moles[i].hammered = false;
         moles[i].current_time = 0;
         moles[i].time_up = 0;
@@ -188,11 +193,20 @@ void moles_cleanup() {
     }
 
     game_config.game_over = false;
+    game_config.player_won = false;
 }
-
 
 bool moles_is_game_over() {
     return game_config.game_over;
+}
+
+bool moles_player_won() {
+    return game_config.player_won;
+}
+
+void moles_set_player_won() {
+    game_config.game_over = true;
+    game_config.player_won = true;
 }
 
 void moles_set_difficulty(difficulty difficulty) {
