@@ -11,7 +11,6 @@ int main(int argc, char *argv[]) {
     return 0;
 }
 
-
 int (proj_main_loop)(int argc, char* argv[]) {   
     
   // init video mode
@@ -37,9 +36,13 @@ int (proj_main_loop)(int argc, char* argv[]) {
   load_allxpm();
 
   cursor_init();
-  // INIT MOLES
 
   game game_ = {MENU_STATE, true};
+  
+  // timer vars
+  unsigned int game_timer = 0;
+  const unsigned int GAME_DURATION = 3600; // 60 secs x60 ticks/second
+  bool game_timer_active = false;
 
   load(game_.currState);
 
@@ -97,13 +100,38 @@ int (proj_main_loop)(int argc, char* argv[]) {
                     
                     // Update game logic on timer interrupts
                     if (game_.currState == MAIN_GAME_STATE) {
-                        moles_update();
-                        // Redraw moles
-                        moles_draw();
-                        cursor_save_background();
-                        cursor_draw();
+
+                        if (game_timer_active && !moles_is_game_over()) {
+                            game_timer++;
+                            
+                            // check if player survived 60 secs
+                            if (game_timer >= GAME_DURATION) {
+                                moles_set_player_won();
+                                game_timer_active = false;
+                                // REPLACE BY WIN XPM
+                                vg_draw_rectangle(0, 0, h_res, v_res, 0x00FF00); 
+                                screen_needs_redraw = false; 
+                            }
+                        }
+                        
+                        // Update moles only if game not over
+                        if (!moles_is_game_over()) {
+                            moles_update();
+                            
+                            // Check for immediate lose condition
+                            if (moles_is_game_over() && !moles_player_won()) {
+                                game_timer_active = false;
+                                printf("GAME OVER! A mole escaped!\n");
+                                // Draw lose screen immediately
+                                vg_draw_rectangle(0, 0, h_res, v_res, 0xFF0000); // Red screen
+                                screen_needs_redraw = false; // Don't redraw game
+                            } else if (!moles_is_game_over()) {
+                                // Only redraw moles if game is still active
+                                moles_draw();
+                                cursor_update_display();
+                            }
+                        }
                     }
-                    // TODO IMPLEMENT TIME LIMIT (#define TIME_LIMIT 300)
                 }
                 break;
             default:
@@ -121,12 +149,18 @@ int (proj_main_loop)(int argc, char* argv[]) {
         handle_menu_input(&game_);
         if (prev_state != game_.currState) {
             screen_needs_redraw = true;
+            // reset timer
+            if (game_.currState == MAIN_GAME_STATE) {
+                game_timer = 0;
+                game_timer_active = true;
+            }
         }
         break;
       case MAIN_GAME_STATE:
         handle_game_input(&game_);
         if (prev_state != game_.currState) {
             screen_needs_redraw = true;
+            game_timer_active = false; // stop timer if leaving game
         }
         break;
       case SETTINGS_STATE:
@@ -135,12 +169,6 @@ int (proj_main_loop)(int argc, char* argv[]) {
             screen_needs_redraw = true;
         }
         break;
-      // case RULES_STATE:
-      //   handle_rules_input(&game_);
-      //   if (prev_state != game_.currState) {
-      //       screen_needs_redraw = true;
-      //   }
-      // break;
       case EXIT_STATE:
         game_.running = false;
         break;
@@ -148,8 +176,10 @@ int (proj_main_loop)(int argc, char* argv[]) {
     
     if (screen_needs_redraw) {
         load(game_.currState);
-        cursor_save_background();
-        cursor_draw();
+        if (game_.currState != MAIN_GAME_STATE || !moles_is_game_over()) {
+            cursor_save_background();
+            cursor_draw();
+        }
         screen_needs_redraw = false;
     }
   }
@@ -161,4 +191,3 @@ int (proj_main_loop)(int argc, char* argv[]) {
   vg_exit();
   return 0;
 }
-
