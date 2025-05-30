@@ -32,8 +32,6 @@ static const int time_up_durations[3][2] = {
 void mole_clear_area(int mole_index) {
     if (mole_index < 0 || mole_index >= MOLE_NUM) return;
     
-    mole* currMole = &moles[mole_index];
-    vg_draw_rectangle(currMole->x, currMole->y, MOLE_WIDTH, MOLE_HEIGHT, 0x228B22); // REPLACE WITH BG XPM
 }
 
 void moles_init(difficulty difficulty) {

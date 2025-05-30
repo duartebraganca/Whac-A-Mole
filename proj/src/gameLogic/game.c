@@ -54,7 +54,7 @@ void load(gameState state) {
             drawImage(whackMenu_pixmap, &whackMenu_img, 0, 0);
             break;
         case MAIN_GAME_STATE:
-            vg_draw_rectangle(0, 0, h_res, v_res, 0x228B22); // REPLCE WITH BG XPM
+            drawImage(background_pixmap, &background_img, 0, 0);
             
             moles_init(MEDIUM); // TODO: INJECT FROM SETTINGS
             

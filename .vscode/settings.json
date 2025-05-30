@@ -9,6 +9,7 @@
         "lcf.h": "c",
         "cstdint": "cpp",
         "lab4.h": "c",
-        "*.xpm": "c"
+        "*.xpm": "c",
+        "mouse.h": "c"
     }
 }

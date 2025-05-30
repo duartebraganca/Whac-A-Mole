@@ -3,7 +3,7 @@
 #include "../projDrivers/video/video.h"
 #include "../labDrivers/mouse/mouse.h"  
 #include "../labDrivers/video/video_gr.h"
-#include "../settings.h" 
+#include "../settings.h"
 
 #define INITIAL_CURSOR_X 512
 #define INITIAL_CURSOR_Y 384
@@ -142,7 +142,7 @@ bool cursor_inside_box(int16_t boxX, int16_t boxY, int16_t boxW, int16_t boxH) {
             _cursor.y >= boxY && _cursor.y <= boxY + boxH);
 }
 
-void cursor_handle_movement(int16_t change_in_x, int16_t change_in_y) {
+void cursor_handle_movement(int16_t change_in_x, int16_t change_in_y) { 
     int16_t scaled_x = (int16_t)(change_in_x * game_settings.mouse_sensitivity);
     int16_t scaled_y = (int16_t)(change_in_y * game_settings.mouse_sensitivity);
 

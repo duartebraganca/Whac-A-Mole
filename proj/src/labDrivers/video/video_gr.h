@@ -14,6 +14,9 @@
 #include "sprites/hammerCursorClick.xpm"
 #include "sprites/moleUp.xpm"
 #include "sprites/moleDown.xpm"
+#include "sprites/loss_esc_screen.xpm"
+#include "sprites/win_esc_screen.xpm"
+#include "sprites/background.xpm"
 
 // global variables
 extern uint8_t *video_mem;
