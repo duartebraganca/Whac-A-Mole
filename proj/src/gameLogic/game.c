@@ -2,45 +2,44 @@
 #include "uiElements/cursor.h"
 
 //remover este commentario mas acho q ter isto assim definido acaba por facilitar apesar de ficar ganda textao
+#define BUTTON_W 150
+#define BUTTON_H 100
+
 #define START_BUTTON_X 200
 #define START_BUTTON_Y 450
-#define START_BUTTON_W 350
-#define START_BUTTON_H 550
-
+#define EXIT_BUTTON_X 400
+#define EXIT_BUTTON_Y 450
 #define SETTINGS_BUTTON_X 600
 #define SETTINGS_BUTTON_Y 450
-#define SETTINGS_BUTTON_W 750
-#define SETTINGS_BUTTON_H 550
+
 
 // #define RULES_BUTTON_X 100
 // #define RULES_BUTTON_Y 450
 // #define RULES_BUTTON_W 200
 // #define RULES_BUTTON_H 550
 
-#define EXIT_BUTTON_X 400
-#define EXIT_BUTTON_Y 450
-#define EXIT_BUTTON_W 550
-#define EXIT_BUTTON_H 550
+
+
 
 void handle_menu_input (game *game_){
 
     // check if cursor is inside menu boxes
     if (_cursor.click) {
-        if (cursor_inside_box(START_BUTTON_X, START_BUTTON_Y, START_BUTTON_W, START_BUTTON_H)) {
+        if (cursor_inside_box(START_BUTTON_X, START_BUTTON_Y, BUTTON_W, BUTTON_H)) {
             printf("Start button clicked\n");
-            //game_->currState = MAIN_GAME_STATE;
+            game_->currState = MAIN_GAME_STATE;
         }
-        else if (cursor_inside_box(SETTINGS_BUTTON_X, SETTINGS_BUTTON_Y, SETTINGS_BUTTON_W, SETTINGS_BUTTON_H)) {
+        else if (cursor_inside_box(SETTINGS_BUTTON_X, SETTINGS_BUTTON_Y, BUTTON_W, BUTTON_H)) {
             printf("Settings button clicked\n");
-            //game_->currState = SETTINGS_STATE;
+            game_->currState = SETTINGS_STATE;
         }
         // else if (cursor_inside_box(RULES_BUTTON_X, RULES_BUTTON_Y, RULES_BUTTON_W, RULES_BUTTON_H)) {
         //     printf("Rules button clicked\n");
         //     game_->currState = RULES_STATE;
         // }
-        else if (cursor_inside_box(EXIT_BUTTON_X, EXIT_BUTTON_Y, EXIT_BUTTON_W, EXIT_BUTTON_H)) {
+        else if (cursor_inside_box(EXIT_BUTTON_X, EXIT_BUTTON_Y, BUTTON_W, BUTTON_H)) {
             printf("Exit button clicked\n");
-            //game_->currState = EXIT_STATE;
+            game_->currState = EXIT_STATE;
         }
     }
 }
