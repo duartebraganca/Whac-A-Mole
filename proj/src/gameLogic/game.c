@@ -23,7 +23,6 @@
 #define EXIT_BUTTON_H 50
 
 void handle_menu_input (game *game_){
-    printf ("loading menu input");
 
     // check if cursor is inside menu boxes
     if (_cursor.click) {

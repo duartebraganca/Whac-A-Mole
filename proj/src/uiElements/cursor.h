@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stdbool.h>
+#include "labDrivers/video/video_gr.h"
 struct packet; //need to 
 
 typedef struct 

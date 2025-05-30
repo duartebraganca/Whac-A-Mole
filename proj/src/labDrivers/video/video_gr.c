@@ -22,6 +22,8 @@ uint8_t* whackMenu_pixmap;
 xpm_image_t whackMenu_img;
 uint8_t* hammerCursor_pixmap;
 xpm_image_t hammerCursor_img;
+uint8_t* hammerCursorClick_pixmap;
+xpm_image_t hammerCursorClick_img;
 
 int (vg_set_palette_entry)(uint8_t index, uint32_t color) {
     reg86_t reg86;
