@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "uiElements/cursor.h"
+#include "proj.h"
 
 typedef struct {
     int mouse_sensitivity;

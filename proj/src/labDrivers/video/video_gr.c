@@ -53,8 +53,8 @@ void *(vg_init)(uint16_t mode) {
         return NULL;
     }
 
-    h_res = vmi.XResolution;
-    v_res = vmi.YResolution;
+    h_res = vmi.XResolution + 60;
+    v_res = vmi.YResolution + 60;
     bits_per_pixel = vmi.BitsPerPixel;
 
     // Allocating space for vram
@@ -221,6 +221,7 @@ void load_allxpm(){
     hammerCursor_pixmap = load_xpm((xpm_map_t)hammerCursor, &hammerCursor_img);
     hammerCursorClick_pixmap = load_xpm((xpm_map_t)hammerCursorClick, &hammerCursorClick_img);
     whackMenu_pixmap = load_xpm((xpm_map_t)whackMenu, &whackMenu_img);
+    quit_button_pixmap = load_xpm((xpm_map_t)quit_button, &quit_button_img);
 }
 
 void drawImage(uint8_t* pixmap, xpm_image_t* img, int16_t x, int16_t y) {
@@ -232,4 +233,5 @@ void free_allxpm(){
     free_xpm(hammerCursor_pixmap);
     free_xpm(hammerCursorClick_pixmap);
     free_xpm(whackMenu_pixmap);
+    free_xpm(quit_button_pixmap);
 }
