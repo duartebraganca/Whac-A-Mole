@@ -5,8 +5,8 @@
 #include <time.h>
 
 // Global variables
-mole moles[NUM_MOLES];
-mole_game_config game_config = {MEDIUM, 0, 0, false};
+mole moles[MOLE_NUM];
+mole_game_config game_config = {MEDIUM, false};
 
 // XPM pixmaps (you'll need to load these in load_allxpm())
 extern uint8_t* moleUp_pixmap;
@@ -15,7 +15,7 @@ extern uint8_t* moleDown_pixmap;
 extern xpm_image_t moleDown_img;
 
 // Mole positions on screen (adjust these based on your background)
-static const mole_position mole_positions[NUM_MOLES] = {
+static const mole_position mole_positions[MOLE_NUM] = {
     {150, 200},  
     {400, 200},  
     {650, 200},  
@@ -31,16 +31,14 @@ static const int time_up_durations[3][2] = {
     {60, 180}   // HARD 1-3 secs
 };
 
-void moles_init(difficulty_level difficulty) {
+void moles_init(difficulty difficulty) {
     game_config.difficulty = difficulty;
-    game_config.score = 0;
-    game_config.moles_whacked = 0;
     game_config.game_over = false;
 
     srand(time(NULL));
     
     // init modes
-    for (int i = 0; i < NUM_MOLES; i++) {
+    for (int i = 0; i < MOLE_NUM; i++) {
         moles[i].x = mole_positions[i].x;
         moles[i].y = mole_positions[i].y;
         moles[i].hammered = false;
@@ -57,7 +55,7 @@ void moles_init(difficulty_level difficulty) {
 void moles_update() {
     if (game_config.game_over) return;
     
-    for (int i = 0; i < NUM_MOLES; i++) {
+    for (int i = 0; i < MOLE_NUM; i++) {
         mole* currMole = &moles[i];
         
         if (!currMole->visible && !currMole->hammered) {
@@ -78,7 +76,7 @@ void moles_update() {
                 
                 // check if mole was hit and trigger gameover if not
                 if (!currMole->hammered) {
-                    // Mole escaped! This could trigger game over or score penalty
+                    // TODO inflict game over
                     printf("Mole %d escaped!\n", i);
                 }
             }
@@ -93,7 +91,7 @@ void moles_update() {
 }
 
 void mole_appear(int mole_index) {
-    if (mole_index < 0 || mole_index >= NUM_MOLES) return;
+    if (mole_index < 0 || mole_index >= MOLE_NUM) return;
     
     mole* currMole = &moles[mole_index];
     currMole->visible = true;
@@ -108,14 +106,14 @@ void mole_appear(int mole_index) {
 }
 
 void mole_hide(int mole_index) {
-    if (mole_index < 0 || mole_index >= NUM_MOLES) return;
+    if (mole_index < 0 || mole_index >= MOLE_NUM) return;
     
     moles[mole_index].visible = false;
     moles[mole_index].current_time = 0;
 }
 
 void mole_reset(int mole_index) {
-    if (mole_index < 0 || mole_index >= NUM_MOLES) return;
+    if (mole_index < 0 || mole_index >= MOLE_NUM) return;
     
     mole* currMole = &moles[mole_index];
     currMole->visible = false;
@@ -124,16 +122,16 @@ void mole_reset(int mole_index) {
     currMole->animation_cycle_complete = false;
     
     // rand next appearance time
-    current_mole->next_appearance_time = rand() % 240 + 120; // 2-4 second delay
+    currMole->next_appearance_time = rand() % 240 + 120; // 2-4 second delay
 }
 
 bool mole_check_collision(int16_t cursor_x, int16_t cursor_y) {
     if (!_cursor.click) return false; // Only check collision on click
     
-    for (int i = 0; i < NUM_MOLES; i++) {
+    for (int i = 0; i < MOLE_NUM; i++) {
         mole* currMole = &moles[i];
         
-        if (current_mole->visible && !current_mole->hammered) {
+        if (currMole->visible && !currMole->hammered) {
             // check cursor collision
             if (cursor_x >= currMole->x && 
                 cursor_x <= currMole->x + MOLE_WIDTH &&
@@ -152,10 +150,10 @@ bool mole_check_collision(int16_t cursor_x, int16_t cursor_y) {
 }
 
 void moles_draw() {
-    for (int i = 0; i < NUM_MOLES; i++) {
+    for (int i = 0; i < MOLE_NUM; i++) {
         mole* currMole = &moles[i];
         
-        if (current_mole->visible && !current_mole->hammered) {
+        if (currMole->visible && !currMole->hammered) {
             // mole is up
             draw_xpm_transparent(moleUp_pixmap, &moleUp_img, 
                                currMole->x, currMole->y);
@@ -168,7 +166,7 @@ void moles_draw() {
 }
 
 bool moles_check_game_over() {
-    for (int i = 0; i < NUM_MOLES; i++) {
+    for (int i = 0; i < MOLE_NUM; i++) {
         if (moles[i].animation_cycle_complete && !moles[i].hammered) {
             printf ("game over \n");
             return true; //mole escaped
@@ -180,7 +178,7 @@ bool moles_check_game_over() {
 
 void moles_cleanup() {
     // reset moles
-    for (int i = 0; i < NUM_MOLES; i++) {
+    for (int i = 0; i < MOLE_NUM; i++) {
         moles[i].visible = false;
         moles[i].hammered = false;
         moles[i].current_time = 0;
@@ -197,6 +195,6 @@ bool moles_is_game_over() {
     return game_config.game_over;
 }
 
-void moles_set_difficulty(difficulty_level difficulty) {
+void moles_set_difficulty(difficulty difficulty) {
     game_config.difficulty = difficulty;
 }

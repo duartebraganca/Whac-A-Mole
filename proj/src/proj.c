@@ -31,6 +31,7 @@ int (proj_main_loop)(int argc, char* argv[]) {
   
   int mouse_rq = BIT(mouse_bit_no);
   int keyboard_rq = BIT(keyboard_bit_no);
+  int timer_rq = BIT(timer_bit_no);
 
   // load all xpm to mem - faster rendering
   load_allxpm();
@@ -88,6 +89,21 @@ int (proj_main_loop)(int argc, char* argv[]) {
                     if (scancode == 0x81) { // ESC key released
                         game_.running = false;
                     }
+                }
+
+                // timer interrupt 
+                if (msg.m_notify.interrupts & timer_rq) {
+                    timer_int_handler(); // Your timer handler
+                    
+                    // Update game logic on timer interrupts
+                    if (game_.currState == MAIN_GAME_STATE) {
+                        moles_update();
+                        // Redraw moles
+                        moles_draw();
+                        cursor_save_background();
+                        cursor_draw();
+                    }
+                    // TODO IMPLEMENT TIME LIMIT (#define TIME_LIMIT 300)
                 }
                 break;
             default:

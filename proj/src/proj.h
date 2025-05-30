@@ -20,6 +20,7 @@
 #include "utils/utils.h"
 #include "gameLogic/game.h"
 #include "uiElements/cursor.h"
+#include "uiElements/mole.h"
 
 
 
@@ -39,5 +40,7 @@ extern uint8_t* whackMenu_pixmap;
 extern xpm_image_t whackMenu_img;
 extern uint8_t* hammerCursor_pixmap;
 extern xpm_image_t hammerCursor_img;
+
+#define TIME_LIMIT 300
 #endif
 

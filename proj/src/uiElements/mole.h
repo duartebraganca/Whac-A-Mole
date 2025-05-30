@@ -4,6 +4,9 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "labDrivers/video/video_gr.h"
+#include <lcom/lcf.h>
+#include "../projDrivers/video/video.h"
+#include "../labDrivers/mouse/mouse.h"  
 
 #define MOLE_NUM 6 
 #define MOLE_WIDTH 256
@@ -12,7 +15,7 @@
 struct packet; 
 
 // global TIME UP OPTIONS (EASY / MEDIUM / HARD) -> changeable in settings
-typedef emum {
+typedef enum {
     EASY = 0,
     MEDIUM = 1,
     HARD = 2
@@ -33,17 +36,17 @@ typedef struct {
 } mole_position;
 
 typedef struct {
-    difficulty_level difficulty;
+    difficulty difficulty;
     bool game_over;
 } mole_game_config;
 
 // global MOLE
 
-extern mole moles[NUM_MOLES];
+extern mole moles[MOLE_NUM];
 extern mole_game_config gameConfig;
 
 //function declarations
-void moles_init(difficulty_level difficulty);
+void moles_init(difficulty difficulty);
 void moles_update();
 void mole_appear(int mole_index);
 void mole_hide(int mole_index);
@@ -55,6 +58,6 @@ void moles_cleanup();
 
 bool moles_is_game_over();
 
-void moles_set_difficulty(difficulty_level difficulty); // called by settings state
+void moles_set_difficulty(difficulty difficulty); // called by settings state
 
 #endif

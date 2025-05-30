@@ -17,7 +17,7 @@ PROG=proj
 
 # source code files to be compiled
 # IMPORTANTE, SEMPRE Q SE ADICIONAR UM NOVO FICHEIRO TEMOS Q INCLUIR AQUI
-SRCS = proj.c keyboard.c kbc.c mouse.c timer.c video_gr.c game.c cursor.c utils.c settings.c
+SRCS = proj.c keyboard.c kbc.c mouse.c timer.c video_gr.c game.c cursor.c utils.c settings.c mole.c
 
 # additional compilation flags
 # "-Wall -Wextra -Werror -I . -std=c11 -Wno-unused-parameter" are already set

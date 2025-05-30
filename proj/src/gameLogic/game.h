@@ -21,6 +21,7 @@
 #include "utils/utils.h"
 #include "gameLogic/game.h"
 #include "uiElements/cursor.h"
+#include "uiElements/mole.h"
 
 extern unsigned int timer_counter;
 extern unsigned h_res;
