@@ -24,6 +24,10 @@ uint8_t* hammerCursor_pixmap;
 xpm_image_t hammerCursor_img;
 uint8_t* hammerCursorClick_pixmap;
 xpm_image_t hammerCursorClick_img;
+uint8_t* moleUp_pixmap;
+xpm_image_t moleUp_img;
+uint8_t* moleDown_pixmap;
+xpm_image_t moleDown_img;
 
 int (vg_set_palette_entry)(uint8_t index, uint32_t color) {
     reg86_t reg86;
@@ -222,6 +226,8 @@ void load_allxpm(){
     hammerCursorClick_pixmap = load_xpm((xpm_map_t)hammerCursorClick, &hammerCursorClick_img);
     whackMenu_pixmap = load_xpm((xpm_map_t)whackMenu, &whackMenu_img);
     quit_button_pixmap = load_xpm((xpm_map_t)quit_button, &quit_button_img);
+    moleUp_pixmap = load_xpm((xpm_map_t)moleUp, &moleUp_img);
+    moleDown_pixmap = load_xpm((xpm_map_t)moleDown, &moleDown_img);
 }
 
 void drawImage(uint8_t* pixmap, xpm_image_t* img, int16_t x, int16_t y) {
@@ -234,4 +240,6 @@ void free_allxpm(){
     free_xpm(hammerCursorClick_pixmap);
     free_xpm(whackMenu_pixmap);
     free_xpm(quit_button_pixmap);
+    free_xpm(moleUp_pixmap);
+    free_xpm(moleDown_pixmap);
 }

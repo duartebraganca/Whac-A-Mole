@@ -13,6 +13,8 @@
 #include "sprites/whackMenu.xpm"
 #include "sprites/hammerCursor.xpm"
 #include "sprites/hammerCursorClick.xpm"
+#include "sprites/moleUp.xpm"
+#include "sprites/moleDown.xpm"
 
 // global variables
 extern uint8_t *video_mem;
@@ -27,6 +29,10 @@ extern uint8_t* hammerCursor_pixmap;
 extern xpm_image_t hammerCursor_img;
 extern uint8_t* hammerCursorClick_pixmap;
 extern xpm_image_t hammerCursorClick_img;
+extern uint8_t* moleUp_pixmap;
+extern xpm_image_t moleUp_img;
+extern uint8_t* moleDown_pixmap;
+extern xpm_image_t moleDown_img;
 
 // Function prototypes
 void *(vg_init)(uint16_t mode);

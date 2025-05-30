@@ -12,17 +12,7 @@
 #define SETTINGS_BUTTON_X 600
 #define SETTINGS_BUTTON_Y 450
 
-
-// #define RULES_BUTTON_X 100
-// #define RULES_BUTTON_Y 450
-// #define RULES_BUTTON_W 200
-// #define RULES_BUTTON_H 550
-
-
-
-
 void handle_menu_input (game *game_){
-
     // check if cursor is inside menu boxes
     if (_cursor.click) {
         if (cursor_inside_box(START_BUTTON_X, START_BUTTON_Y, BUTTON_W, BUTTON_H)) {
@@ -33,10 +23,6 @@ void handle_menu_input (game *game_){
             printf("Settings button clicked\n");
             game_->currState = SETTINGS_STATE;
         }
-        // else if (cursor_inside_box(RULES_BUTTON_X, RULES_BUTTON_Y, RULES_BUTTON_W, RULES_BUTTON_H)) {
-        //     printf("Rules button clicked\n");
-        //     game_->currState = RULES_STATE;
-        // }
         else if (cursor_inside_box(EXIT_BUTTON_X, EXIT_BUTTON_Y, BUTTON_W, BUTTON_H)) {
             printf("Exit button clicked\n");
             game_->currState = EXIT_STATE;
@@ -45,11 +31,15 @@ void handle_menu_input (game *game_){
 }
 
 void handle_game_input (game *game_){
-    printf("placeholder for game input \n");
 
-    //game logic (placeholder for now)
-    if (_cursor.click)
-     game_->currState = MENU_STATE;
+    if (moles_is_game_over()) {
+        return; 
+    }
+
+    //game logic
+    if (_cursor.click) {
+        mole_check_collision(_cursor.x, _cursor.y);
+    }
 }
 
 void handle_settings_input (game *game_){
@@ -57,35 +47,28 @@ void handle_settings_input (game *game_){
     settings_input(_cursor); //funçao em settings.c, ainda nao sei se meto diretamente aqui ou se deixo noutra file
 }
 
-// void handle_rules_input (game *game_){
-//     printf("placeholder for rules input");
-// }
-
-
 void load(gameState state) {
-switch(state) {
-    case MENU_STATE:
-        // placeholder for drawing menu xpm
-        printf("Loading menu state\n");
-        break;
-    case MAIN_GAME_STATE:
-        // placeholer
-        printf("Loading main game state\n");
-        // REPLACE WITH GAME BG
-        vg_draw_rectangle(0, 0, h_res, v_res, 0x228B22);
-        break;
-    case SETTINGS_STATE:
-        // placeholer
-        draw_settings_menu();
-        printf("Loading settings state\n");
-        break;
-    // case RULES_STATE:
-    //     // placeholer
-    //     printf("Loading rules state\n");
-    //     break;
-    case EXIT_STATE:
-        // placeholer
-        printf("Exiting game\n");
-        break;
+    switch(state) {
+        case MENU_STATE:
+            // placeholder for drawing menu xpm
+            drawImage(whackMenu_pixmap, &whackMenu_img, 0, 0);
+            break;
+        case MAIN_GAME_STATE:
+            vg_draw_rectangle(0, 0, h_res, v_res, 0x228B22); // REPLCE WITH BG XPM
+            
+            moles_init(MEDIUM); // TODO: INJECT FROM SETTINGS
+            
+            moles_draw();
+            break;
+
+        case SETTINGS_STATE:
+            // placeholder
+            draw_settings_menu();
+            printf("Loading settings state\n");
+            break;
+        case EXIT_STATE:
+            // placeholder
+            printf("Exiting game\n");
+            break;
     }
 }
