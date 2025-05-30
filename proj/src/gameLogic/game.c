@@ -46,6 +46,10 @@ void handle_menu_input (game *game_){
 
 void handle_game_input (game *game_){
     printf("placeholder for game input \n");
+
+    //game logic (placeholder for now)
+    if (_cursor.click)
+     game_->currState = MENU_STATE;
 }
 
 void handle_settings_input (game *game_){
@@ -68,6 +72,8 @@ switch(state) {
     case MAIN_GAME_STATE:
         // placeholer
         printf("Loading main game state\n");
+        // REPLACE WITH GAME BG
+        vg_draw_rectangle(0, 0, h_res, v_res, 0x228B22);
         break;
     case SETTINGS_STATE:
         // placeholer
