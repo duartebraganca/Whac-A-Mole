@@ -53,8 +53,8 @@ void *(vg_init)(uint16_t mode) {
         return NULL;
     }
 
-    h_res = vmi.XResolution + 60;
-    v_res = vmi.YResolution + 60;
+    h_res = vmi.XResolution;
+    v_res = vmi.YResolution;
     bits_per_pixel = vmi.BitsPerPixel;
 
     // Allocating space for vram

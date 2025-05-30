@@ -60,10 +60,10 @@ void settings_input(cursor _cursor) {
 
     if (_cursor.click) { 
         if (cursor_inside_box(SENSITIVITY_MINUS_X, SENSITIVITY_MINUS_Y, SENSITIVITY_MINUS_W, SENSITIVITY_MINUS_H)) {
-            game_settings.mouse_sensitivity--;
+            game_settings.mouse_sensitivity -= 0.1;
             printf("Mouse Sensitivity decreased: %d\n", game_settings.mouse_sensitivity);
         } else if (cursor_inside_box(SENSITIVITY_PLUS_X, SENSITIVITY_PLUS_Y, SENSITIVITY_PLUS_W, SENSITIVITY_PLUS_H)) {
-            game_settings.mouse_sensitivity++;
+            game_settings.mouse_sensitivity += 0.1;
             printf("Mouse Sensitivity increased: %d\n", game_settings.mouse_sensitivity);
         } else if (cursor_inside_box(DIFFICULTY_EASY_X, DIFFICULTY_EASY_Y, DIFFICULTY_EASY_W, DIFFICULTY_EASY_H)) {
             game_settings.difficulty = 1;

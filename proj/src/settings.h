@@ -11,6 +11,8 @@ typedef struct {
     int difficulty;
 } Settings;
 
+extern Settings game_settings;
+
 void draw_settings_menu();
 void settings_input();
 void update_settings(int mouse_sensitivity, int difficulty);
