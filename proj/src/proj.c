@@ -118,8 +118,7 @@ int (proj_main_loop)(int argc, char* argv[]) {
                                 
                                 // Draw win screen only once
                                 if (!win_screen_drawn) {
-                                    // REPLACE BY WIN XPM
-                                    vg_draw_rectangle(0, 0, h_res, v_res, 0x00FF00); 
+                                    drawImage(win_esc_screen_pixmap, &win_esc_screen_img, 0, 0);
                                     win_screen_drawn = true;
                                     screen_needs_redraw = false; 
                                 }
@@ -140,14 +139,14 @@ int (proj_main_loop)(int argc, char* argv[]) {
                                 
                                 // Draw lose screen only once
                                 if (!lose_screen_drawn) {
-                                    vg_draw_rectangle(0, 0, h_res, v_res, 0xFF0000); // Red screen
+                                    drawImage(loss_esc_screen_pixmap, &loss_esc_screen_img, 0, 0);
                                     lose_screen_drawn = true;
                                     screen_needs_redraw = false; // Don't redraw game
                                 }
                             } else if (!moles_is_game_over()) {
                                 // Only redraw moles if game is still active
                                 moles_draw();
-                                cursor_update_display();
+                                cursor_draw();
                             }
                         }
                     }

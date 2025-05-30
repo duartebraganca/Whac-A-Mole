@@ -40,6 +40,12 @@ extern uint8_t* whackMenu_pixmap;
 extern xpm_image_t whackMenu_img;
 extern uint8_t* hammerCursor_pixmap;
 extern xpm_image_t hammerCursor_img;
+extern uint8_t* loss_esc_screen_pixmap;
+extern xpm_image_t loss_esc_screen_img;
+extern uint8_t* win_esc_screen_pixmap;
+extern xpm_image_t win_esc_screen_img;
+extern uint8_t* background_pixmap;
+extern xpm_image_t background_img;
 
 extern uint8_t* settings_screen_pixmap;
 extern xpm_image_t settings_screen_img;

@@ -1,5 +1,5 @@
 /* XPM */
-static char * win_esc_screen_xpm[] = {
+static char * win_esc_screen[] = {
 "1024 768 4 1",
 " 	c #075E45",
 ".	c #A48374",

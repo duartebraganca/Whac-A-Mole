@@ -16,6 +16,9 @@
 #include "sprites/moleDown.xpm"
 #include "sprites/settings_screen.xpm"
 #include "sprites/selector.xpm"
+#include "sprites/loss_esc_screen.xpm"
+#include "sprites/win_esc_screen.xpm"
+#include "sprites/background.xpm"
 
 // global variables
 extern uint8_t *video_mem;

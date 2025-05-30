@@ -1,5 +1,5 @@
 /* XPM */
-static char * loss_esc_screen_xpm[] = {
+static char * loss_esc_screen[] = {
 "1024 768 4 1",
 " 	c #960604",
 ".	c #A88374",

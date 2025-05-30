@@ -28,6 +28,12 @@ uint8_t* moleUp_pixmap;
 xpm_image_t moleUp_img;
 uint8_t* moleDown_pixmap;
 xpm_image_t moleDown_img;
+uint8_t* loss_esc_screen_pixmap;
+xpm_image_t loss_esc_screen_img;
+uint8_t* win_esc_screen_pixmap;
+xpm_image_t win_esc_screen_img;
+uint8_t* background_pixmap;
+xpm_image_t background_img;
 
 extern uint8_t* settings_screen_pixmap;
 extern xpm_image_t settings_screen_img;
@@ -233,6 +239,9 @@ void load_allxpm(){
     quit_button_pixmap = load_xpm((xpm_map_t)quit_button, &quit_button_img);
     moleUp_pixmap = load_xpm((xpm_map_t)moleUp, &moleUp_img);
     moleDown_pixmap = load_xpm((xpm_map_t)moleDown, &moleDown_img);
+    background_pixmap = load_xpm((xpm_map_t)background, &background_img);
+    loss_esc_screen_pixmap = load_xpm((xpm_map_t)loss_esc_screen, &loss_esc_screen_img);
+    win_esc_screen_pixmap = load_xpm((xpm_map_t)win_esc_screen, &win_esc_screen_img);
     settings_screen_pixmap = load_xpm((xpm_map_t)settings_screen_xpm, &settings_screen_img);
     selector_pixmap = load_xpm((xpm_map_t)selector_xpm, &selector_img);
 }
@@ -249,6 +258,9 @@ void free_allxpm(){
     free_xpm(quit_button_pixmap);
     free_xpm(moleUp_pixmap);
     free_xpm(moleDown_pixmap);
+    free_xpm(background_pixmap);
+    free_xpm(loss_esc_screen_pixmap);
+    free_xpm(win_esc_screen_pixmap);
     free_xpm(settings_screen_pixmap);
     free_xpm(selector_pixmap);
 }
