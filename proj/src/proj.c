@@ -14,13 +14,13 @@ int main(int argc, char *argv[]) {
 
 int (proj_main_loop)(int argc, char* argv[]) {   
     
-  //init video mode
+  // init video mode
   if (vg_init(0x118) == NULL){
     printf("error initializing video mode");
     return 1;
-  } // in video.c
+  }
 
-  //sub interrupts
+  // sub interrupts
   uint8_t mouse_bit_no, timer_bit_no, keyboard_bit_no;
     
   if (subscribe_interrupts(&mouse_bit_no, &timer_bit_no, &keyboard_bit_no) != 0) {
@@ -32,29 +32,29 @@ int (proj_main_loop)(int argc, char* argv[]) {
   int mouse_rq = BIT(mouse_bit_no);
   int keyboard_rq = BIT(keyboard_bit_no);
 
-  //load all xpm to mem - faster rendering
+  // load all xpm to mem - faster rendering
   load_allxpm();
 
-  //init cursor
+  // init cursor
   cursor_init();
 
-  //init game state in menu
+  // init game state in menu
   game game_ = {MENU_STATE, true};
 
-  // load menu state
-  load(game_.currState);
+  // Draw initial menu state
+  drawImage(whackMenu_pixmap, &whackMenu_img, 0, 0);
+  
+  // Initial cursor draw (save background and draw cursor)
+  cursor_save_background();
+  cursor_draw();
 
   // mouse packet variables 
   uint8_t packet_bytes[3];
   uint8_t byte_idx = 0;
 
-  drawImage(whackMenu_pixmap, &whackMenu_img, 0, 0);
-  // drawImage(quit_button_pixmap, &quit_button_img, 500, 500);
-  // drawImage(mole_icon_pixmap, &mole_icon_img, 200, 200); 
-  // drawImage(quit_button_pixmap, &quit_button_img, 500, 500);
-
   int ipc_status, r;
   message msg;
+  bool screen_needs_redraw = false;
 
   while (game_.running){
     //-------------------------
@@ -80,9 +80,8 @@ int (proj_main_loop)(int argc, char* argv[]) {
                  if (byte_idx == 3) {
                   struct packet pp;
                   process_packet(&pp, packet_bytes);
-                  //simplified version
+                  // Handle cursor movement and clicking
                   cursor_handle_packet(&pp);
-        
                   byte_idx = 0;
                 }
                }
@@ -98,32 +97,52 @@ int (proj_main_loop)(int argc, char* argv[]) {
                 break;
         }
     }
+    
     //-------------------------
     // GAME LOGIC
     //-------------------------
+    gameState prev_state = game_.currState;
+    
     switch (game_.currState){
       case MENU_STATE:
         handle_menu_input(&game_);
-        load (MENU_STATE);
+        if (prev_state != game_.currState) {
+            screen_needs_redraw = true;
+        }
         break;
       case MAIN_GAME_STATE:
         handle_game_input(&game_);
-        load (MAIN_GAME_STATE);
+        if (prev_state != game_.currState) {
+            screen_needs_redraw = true;
+        }
         break;
       case SETTINGS_STATE:
-        handle_settings_input(&game_);  
-        load (SETTINGS_STATE);
+        handle_settings_input(&game_);
+        if (prev_state != game_.currState) {
+            screen_needs_redraw = true;
+        }
         break;
       case RULES_STATE:
         handle_rules_input(&game_);
-        load (RULES_STATE);
+        if (prev_state != game_.currState) {
+            screen_needs_redraw = true;
+        }
         break;
       case EXIT_STATE:
         game_.running = false;
         break;
     }
+    
+    if (screen_needs_redraw) {
+        load(game_.currState);
+        cursor_save_background();
+        cursor_draw();
+        screen_needs_redraw = false;
+    }
   }
 
+  // Cleanup
+  cursor_cleanup();
   free_allxpm();
   unsubscribe_interrupts();
   vg_exit();

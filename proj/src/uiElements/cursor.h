@@ -4,16 +4,16 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "labDrivers/video/video_gr.h"
-struct packet; //need to 
+struct packet; 
 
-typedef struct 
-{
-    int16_t x;
-    int16_t y;
-    int16_t prev_x;
-    int16_t prev_y;
+typedef struct {
+    int16_t x, y;
+    int16_t prev_x, prev_y;
     bool click;
     bool prev_click;
+    bool needs_redraw;           
+    uint8_t* background_buffer;  
+    uint16_t bg_width, bg_height; 
 } cursor;
 
 // global cursor

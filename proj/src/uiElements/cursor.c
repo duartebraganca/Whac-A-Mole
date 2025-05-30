@@ -6,75 +6,138 @@
 
 #define INITIAL_CURSOR_X 512
 #define INITIAL_CURSOR_Y 384
-#define X_RES 1024
-#define Y_RES 768
 
-//global cursor
-
-cursor _cursor = {0, 0, 0, 0, false, false};
+cursor _cursor = {0, 0, 0, 0, false, false, true, NULL, 0, 0};
 
 extern uint8_t* hammerCursor_pixmap;
 extern xpm_image_t hammerCursor_img;
 extern uint8_t* hammerCursorClick_pixmap;
 extern xpm_image_t hammerCursorClick_img;
+extern uint8_t* whackMenu_pixmap;
+extern xpm_image_t whackMenu_img;
 
 extern unsigned h_res;
 extern unsigned v_res;
+extern uint8_t *video_mem;
 
-int cursor_init(void){
-     printf("initializing cursor\n");
+int cursor_init(void) {
+    printf("initializing cursor\n");
     _cursor.x = INITIAL_CURSOR_X;
     _cursor.y = INITIAL_CURSOR_Y;
     _cursor.prev_x = INITIAL_CURSOR_X;
     _cursor.prev_y = INITIAL_CURSOR_Y;
     _cursor.click = false;
     _cursor.prev_click = false;
-    return 0;
-}
-
-int cursor_update_pos(int16_t newX, int16_t newY){
-    _cursor.prev_x = _cursor.x;
-    _cursor.prev_y = _cursor.y;
+    _cursor.needs_redraw = true;
     
-    _cursor.x = newX;
-    _cursor.y = newY;
-
+    // Allocate background buffer for the largest cursor size
+    _cursor.bg_width = (hammerCursor_img.width > hammerCursorClick_img.width) ? 
+                       hammerCursor_img.width : hammerCursorClick_img.width;
+    _cursor.bg_height = (hammerCursor_img.height > hammerCursorClick_img.height) ? 
+                        hammerCursor_img.height : hammerCursorClick_img.height;
+    
+    _cursor.background_buffer = malloc(_cursor.bg_width * _cursor.bg_height * 3);
+    if (!_cursor.background_buffer) {
+        printf("Failed to allocate cursor background buffer\n");
+        return 1;
+    }
+    
     return 0;
 }
 
-int set_click_state (bool click){
-    _cursor.prev_click = _cursor.click;
-    _cursor.click = click;
+void cursor_cleanup(void) {
+    if (_cursor.background_buffer) {
+        free(_cursor.background_buffer);
+        _cursor.background_buffer = NULL;
+    }
+}
+
+void cursor_save_background(void) {
+    if (!_cursor.background_buffer) return;
+    
+    uint16_t width = _cursor.click ? hammerCursorClick_img.width : hammerCursor_img.width;
+    uint16_t height = _cursor.click ? hammerCursorClick_img.height : hammerCursor_img.height;
+    
+    // Ensure we don't read outside screen bounds
+    uint16_t max_width = (_cursor.x + width > h_res) ? h_res - _cursor.x : width;
+    uint16_t max_height = (_cursor.y + height > v_res) ? v_res - _cursor.y : height;
+    
+    for (uint16_t row = 0; row < max_height; row++) {
+        for (uint16_t col = 0; col < max_width; col++) {
+            uint32_t screen_offset = ((_cursor.y + row) * h_res + (_cursor.x + col)) * 3;
+            uint32_t buffer_offset = (row * _cursor.bg_width + col) * 3;
+            
+            _cursor.background_buffer[buffer_offset]     = video_mem[screen_offset];     // R
+            _cursor.background_buffer[buffer_offset + 1] = video_mem[screen_offset + 1]; // G
+            _cursor.background_buffer[buffer_offset + 2] = video_mem[screen_offset + 2]; // B
+        }
+    }
+}
+
+void cursor_restore_background(void) {
+    if (!_cursor.background_buffer) return;
+    
+    uint16_t width = _cursor.prev_click ? hammerCursorClick_img.width : hammerCursor_img.width;
+    uint16_t height = _cursor.prev_click ? hammerCursorClick_img.height : hammerCursor_img.height;
+    
+    // Ensure we don't write outside screen bounds
+    uint16_t max_width = (_cursor.prev_x + width > h_res) ? h_res - _cursor.prev_x : width;
+    uint16_t max_height = (_cursor.prev_y + height > v_res) ? v_res - _cursor.prev_y : height;
+    
+    for (uint16_t row = 0; row < max_height; row++) {
+        for (uint16_t col = 0; col < max_width; col++) {
+            uint32_t screen_offset = ((_cursor.prev_y + row) * h_res + (_cursor.prev_x + col)) * 3;
+            uint32_t buffer_offset = (row * _cursor.bg_width + col) * 3;
+            
+            video_mem[screen_offset]     = _cursor.background_buffer[buffer_offset];     // R
+            video_mem[screen_offset + 1] = _cursor.background_buffer[buffer_offset + 1]; // G
+            video_mem[screen_offset + 2] = _cursor.background_buffer[buffer_offset + 2]; // B
+        }
+    }
+}
+
+int cursor_update_pos(int16_t newX, int16_t newY) {
+    if (_cursor.x != newX || _cursor.y != newY) {
+        _cursor.prev_x = _cursor.x;
+        _cursor.prev_y = _cursor.y;
+        _cursor.x = newX;
+        _cursor.y = newY;
+        _cursor.needs_redraw = true;
+    }
     return 0;
 }
 
-void cursor_draw (void) {
-    // if cursor in click state, change animation
+int set_click_state(bool click) {
+    if (_cursor.click != click) {
+        _cursor.prev_click = _cursor.click;
+        _cursor.click = click;
+        _cursor.needs_redraw = true;
+    }
+    return 0;
+}
+
+void cursor_draw(void) {
     if (_cursor.click)
         draw_xpm_transparent(hammerCursorClick_pixmap, &hammerCursorClick_img, _cursor.x, _cursor.y);
     else
         draw_xpm_transparent(hammerCursor_pixmap, &hammerCursor_img, _cursor.x, _cursor.y);
 }
 
-void cursor_erase_previous(void) {
-    // erase if cursor pos or click state changes
+void cursor_update_display(void) {
+    if (!_cursor.needs_redraw) return;
+    
+    // Restore previous background
     if (_cursor.prev_x != _cursor.x || _cursor.prev_y != _cursor.y || _cursor.prev_click != _cursor.click) {
-
-        uint16_t w = hammerCursor_img.width;
-        uint16_t h = hammerCursor_img.height;
-        
-        // Use previous click state to get correct dimensions
-        if (_cursor.prev_click) {
-            w = hammerCursorClick_img.width;
-            h = hammerCursorClick_img.height;
-        } else {
-            w = hammerCursor_img.width;
-            h = hammerCursor_img.height;
-        }
-        
-        // Erase by drawing black rectangle at previous position
-        vg_draw_rectangle(_cursor.prev_x, _cursor.prev_y, w, h, 0x000000);
+        cursor_restore_background();
     }
+    
+    // Save new background
+    cursor_save_background();
+    
+    // Draw cursor at new position
+    cursor_draw();
+    
+    _cursor.needs_redraw = false;
 }
 
 bool cursor_inside_box(int16_t boxX, int16_t boxY, int16_t boxW, int16_t boxH) {
@@ -86,25 +149,22 @@ void cursor_handle_movement(int16_t change_in_x, int16_t change_in_y) {
     int16_t new_x = _cursor.x + change_in_x;
     int16_t new_y = _cursor.y - change_in_y;
     
-    // check screen bounds
+    // Check screen bounds
     if (new_x < 0) 
-     new_x = 0;
+        new_x = 0;
     if ((uint16_t)new_x >= h_res) 
-     new_x = (int16_t)(h_res - 1);
+        new_x = (int16_t)(h_res - 1);
     if (new_y < 0) 
-     new_y = 0;
+        new_y = 0;
     if ((uint16_t)new_y >= v_res) 
-     new_y = (int16_t)(v_res - 1);
+        new_y = (int16_t)(v_res - 1);
     
     cursor_update_pos(new_x, new_y);
 }
 
 void cursor_handle_packet(struct packet *pp) {
     cursor_handle_movement(pp->delta_x, pp->delta_y);
-
     set_click_state(pp->lb);
-
-    cursor_erase_previous();
-
-    cursor_draw();
+    
+    cursor_update_display();
 }
