@@ -38,7 +38,7 @@
 //back to menu button
 
 #define BACK_TO_MENU_X 150
-#define BACK_TO_MENU_Y 450
+#define BACK_TO_MENU_Y 0
 #define BACK_TO_MENU_W 500
 #define BACK_TO_MENU_H 50
 
