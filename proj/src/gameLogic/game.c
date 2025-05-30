@@ -71,6 +71,7 @@ void handle_settings_input (game *game_){
         } else if (cursor_inside_box(DIFFICULTY_HARD_X, DIFFICULTY_HARD_Y, DIFFICULTY_HARD_W, HEIGHT)) {
             difficulty_choice = DIFFICULTY_HARD;
             game_settings.difficulty = 3;
+            
             printf("difficulty set to Hard: %d\n", game_settings.difficulty);
         } else if (cursor_inside_box(BACK_TO_MENU_X, BACK_TO_MENU_Y, BACK_TO_MENU_W, HEIGHT)) {
             printf("returning to menu\n");
@@ -91,7 +92,17 @@ void load(gameState state) {
         case MAIN_GAME_STATE:
             vg_draw_rectangle(0, 0, h_res, v_res, 0x228B22); // REPLCE WITH BG XPM
             
-            moles_init(MEDIUM); // TODO: INJECT FROM SETTINGS
+            switch (game_settings.difficulty) {
+                case 1: // EASY
+                    moles_init(EASY);
+                    break;
+                case 2: // MEDIUM
+                    moles_init(MEDIUM);
+                    break;
+                case 3: // HARD
+                    moles_init(HARD);
+                    break;
+            }
             
             moles_draw();
             break;

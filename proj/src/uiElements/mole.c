@@ -62,6 +62,9 @@ void moles_init(difficulty difficulty) {
 }
 
 void moles_update() {
+    printf("Difficulty set to %s\n", 
+        game_config.difficulty == EASY ? "EASY" : 
+        game_config.difficulty == MEDIUM ? "MEDIUM" : "HARD");
     if (game_config.game_over) return;
     
     for (int i = 0; i < MOLE_NUM; i++) {
@@ -241,4 +244,5 @@ void moles_set_player_won() {
 
 void moles_set_difficulty(difficulty difficulty) {
     game_config.difficulty = difficulty;
+
 }
