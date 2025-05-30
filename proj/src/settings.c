@@ -16,7 +16,6 @@ DifficultyChoice difficulty_choice = DIFFICULTY_EASY;
 DifficultyChoice previous_difficulty_choice = DIFFICULTY_EASY; 
 
 void update_selector_position() {
-    // Erase the previous indicator by restoring the background
     switch (previous_difficulty_choice) {
         case DIFFICULTY_EASY:
             vg_draw_rectangle(DIFFICULTY_EASY_X + 100, DIFFICULTY_EASY_Y + HEIGHT + 110, 35, 35, 0xFFF8ED); 
@@ -29,7 +28,6 @@ void update_selector_position() {
             break;
     }
 
-    // Draw the new indicator
     switch (difficulty_choice) {
         case DIFFICULTY_EASY:
             drawImage(selector_pixmap, &selector_img, DIFFICULTY_EASY_X + 100, DIFFICULTY_EASY_Y + HEIGHT + 110);
@@ -41,8 +39,6 @@ void update_selector_position() {
             drawImage(selector_pixmap, &selector_img, DIFFICULTY_HARD_X + 100, DIFFICULTY_HARD_Y + HEIGHT + 110);
             break;
     }
-
-    // Update the previous selection
     previous_difficulty_choice = difficulty_choice;
 }
 
