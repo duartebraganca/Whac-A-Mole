@@ -43,6 +43,10 @@ int (proj_main_loop)(int argc, char* argv[]) {
   unsigned int game_timer = 0;
   const unsigned int GAME_DURATION = 3600; // 60 secs x60 ticks/second
   bool game_timer_active = false;
+  
+  // Add flags to prevent multiple win/lose screen draws
+  bool win_screen_drawn = false;
+  bool lose_screen_drawn = false;
 
   load(game_.currState);
 
@@ -108,9 +112,17 @@ int (proj_main_loop)(int argc, char* argv[]) {
                             if (game_timer >= GAME_DURATION) {
                                 moles_set_player_won();
                                 game_timer_active = false;
-                                // REPLACE BY WIN XPM
-                                vg_draw_rectangle(0, 0, h_res, v_res, 0x00FF00); 
-                                screen_needs_redraw = false; 
+                                
+                                // Clear all moles before drawing win screen
+                                moles_clear_all();
+                                
+                                // Draw win screen only once
+                                if (!win_screen_drawn) {
+                                    // REPLACE BY WIN XPM
+                                    vg_draw_rectangle(0, 0, h_res, v_res, 0x00FF00); 
+                                    win_screen_drawn = true;
+                                    screen_needs_redraw = false; 
+                                }
                             }
                         }
                         
@@ -122,9 +134,16 @@ int (proj_main_loop)(int argc, char* argv[]) {
                             if (moles_is_game_over() && !moles_player_won()) {
                                 game_timer_active = false;
                                 printf("GAME OVER! A mole escaped!\n");
-                                // Draw lose screen immediately
-                                vg_draw_rectangle(0, 0, h_res, v_res, 0xFF0000); // Red screen
-                                screen_needs_redraw = false; // Don't redraw game
+                                
+                                // Clear all moles before drawing lose screen
+                                moles_clear_all();
+                                
+                                // Draw lose screen only once
+                                if (!lose_screen_drawn) {
+                                    vg_draw_rectangle(0, 0, h_res, v_res, 0xFF0000); // Red screen
+                                    lose_screen_drawn = true;
+                                    screen_needs_redraw = false; // Don't redraw game
+                                }
                             } else if (!moles_is_game_over()) {
                                 // Only redraw moles if game is still active
                                 moles_draw();
@@ -149,10 +168,12 @@ int (proj_main_loop)(int argc, char* argv[]) {
         handle_menu_input(&game_);
         if (prev_state != game_.currState) {
             screen_needs_redraw = true;
-            // reset timer
+            // reset timer and flags when entering game
             if (game_.currState == MAIN_GAME_STATE) {
                 game_timer = 0;
                 game_timer_active = true;
+                win_screen_drawn = false;
+                lose_screen_drawn = false;
             }
         }
         break;
@@ -161,6 +182,9 @@ int (proj_main_loop)(int argc, char* argv[]) {
         if (prev_state != game_.currState) {
             screen_needs_redraw = true;
             game_timer_active = false; // stop timer if leaving game
+            moles_cleanup();
+            win_screen_drawn = false;
+            lose_screen_drawn = false;
         }
         break;
       case SETTINGS_STATE:
@@ -176,7 +200,10 @@ int (proj_main_loop)(int argc, char* argv[]) {
     
     if (screen_needs_redraw) {
         load(game_.currState);
-        if (game_.currState != MAIN_GAME_STATE || !moles_is_game_over()) {
+        
+        // oonly save bg if not in a win or lose state
+        if (game_.currState != MAIN_GAME_STATE || 
+            (!moles_is_game_over() && !win_screen_drawn && !lose_screen_drawn)) {
             cursor_save_background();
             cursor_draw();
         }

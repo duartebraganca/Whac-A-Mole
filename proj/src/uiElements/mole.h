@@ -56,6 +56,7 @@ bool mole_check_collision(int16_t cursor_x, int16_t cursor_y);
 void moles_draw();
 bool moles_check_game_over();
 void moles_cleanup();
+void moles_clear_all();
 
 bool moles_is_game_over();
 bool moles_player_won();        

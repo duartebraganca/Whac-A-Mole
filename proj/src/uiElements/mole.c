@@ -22,12 +22,19 @@ static const mole_position mole_positions[MOLE_NUM] = {
     {650, 400}   
 };
 
-// diferent time ups for each dificulty
 static const int time_up_durations[3][2] = {
     {180, 300}, // EASY 3-5 secs
     {120, 240}, // MEDIUM 2-4 secs
     {60, 180}   // HARD 1-3 secs
 };
+
+// Helper function to clear mole area with background
+void mole_clear_area(int mole_index) {
+    if (mole_index < 0 || mole_index >= MOLE_NUM) return;
+    
+    mole* currMole = &moles[mole_index];
+    vg_draw_rectangle(currMole->x, currMole->y, MOLE_WIDTH, MOLE_HEIGHT, 0x228B22); // REPLACE WITH BG XPM
+}
 
 void moles_init(difficulty difficulty) {
     game_config.difficulty = difficulty;
@@ -49,6 +56,8 @@ void moles_init(difficulty difficulty) {
         
         // rand next appearance
         moles[i].next_appearance_time = rand() % 300 + 60; // 1-5 sec delay
+        
+        mole_clear_area(i);
     }
 }
 
@@ -58,8 +67,8 @@ void moles_update() {
     for (int i = 0; i < MOLE_NUM; i++) {
         mole* currMole = &moles[i];
         
-        // backlog previous mole state
-        currMole->prev_visible = currMole->visible;
+        // store prev state
+        bool was_visible = currMole->visible;
         
         if (!currMole->visible && !currMole->hammered) {
             // if mole hiding, check if its time to show up
@@ -73,6 +82,11 @@ void moles_update() {
             currMole->current_time++;
             // check if mole should go down
             if (currMole->current_time >= currMole->time_up) {
+                // clear previous state before hiding
+                if (was_visible) {
+                    mole_clear_area(i);
+                }
+                
                 // hide mole
                 mole_hide(i);
                 currMole->animation_cycle_complete = true;
@@ -89,6 +103,8 @@ void moles_update() {
         else if (currMole->hammered) {
             currMole->current_time++;
             if (currMole->current_time >= 60) { // 1 sec delay
+                // clear hammered state before reset
+                mole_clear_area(i);
                 mole_reset(i);
             }
         }
@@ -99,6 +115,10 @@ void mole_appear(int mole_index) {
     if (mole_index < 0 || mole_index >= MOLE_NUM) return;
     
     mole* currMole = &moles[mole_index];
+    
+    // clear previous state
+    mole_clear_area(mole_index);
+    
     currMole->visible = true;
     currMole->hammered = false;
     currMole->current_time = 0;
@@ -113,6 +133,9 @@ void mole_appear(int mole_index) {
 void mole_hide(int mole_index) {
     if (mole_index < 0 || mole_index >= MOLE_NUM) return;
     
+    // clear before hiding
+    mole_clear_area(mole_index);
+    
     moles[mole_index].visible = false;
     moles[mole_index].current_time = 0;
 }
@@ -121,6 +144,10 @@ void mole_reset(int mole_index) {
     if (mole_index < 0 || mole_index >= MOLE_NUM) return;
     
     mole* currMole = &moles[mole_index];
+    
+    // clear curr state before reseting 
+    mole_clear_area(mole_index);
+    
     currMole->visible = false;
     currMole->hammered = false;
     currMole->current_time = 0;
@@ -143,6 +170,9 @@ bool mole_check_collision(int16_t cursor_x, int16_t cursor_y) {
                 cursor_y >= currMole->y && 
                 cursor_y <= currMole->y + MOLE_HEIGHT) {
                 
+                // Clear the up state before marking as hammered
+                mole_clear_area(i);
+                
                 //hit mole
                 currMole->hammered = true;
                 currMole->visible = false;
@@ -158,21 +188,19 @@ void moles_draw() {
     for (int i = 0; i < MOLE_NUM; i++) {
         mole* currMole = &moles[i];
         
-        // Clear previous mole state by drawing background color
-        if (currMole->prev_visible != currMole->visible) {
-            // redraw bg when changing state 
-            vg_draw_rectangle(currMole->x, currMole->y, MOLE_WIDTH, MOLE_HEIGHT, 0x228B22); // REPLACE BY XPM
-        }
-        
         if (currMole->visible && !currMole->hammered) {
-            // mole is up
             draw_xpm_transparent(moleUp_pixmap, &moleUp_img, 
                                currMole->x, currMole->y);
         } else {
-            // mole is down - always show the down state
             draw_xpm_transparent(moleDown_pixmap, &moleDown_img, 
                                currMole->x, currMole->y);
         }
+    }
+}
+
+void moles_clear_all() {
+    for (int i = 0; i < MOLE_NUM; i++) {
+        mole_clear_area(i);
     }
 }
 
@@ -181,6 +209,8 @@ bool moles_check_game_over() {
 }
 
 void moles_cleanup() {
+    moles_clear_all();
+    
     // reset moles
     for (int i = 0; i < MOLE_NUM; i++) {
         moles[i].visible = false;
