@@ -5,21 +5,18 @@
 #include <time.h>
 
 mole moles[MOLE_NUM];
-mole_game_config game_config = {MEDIUM, false, false};
+mole_game_config game_config = {MEDIUM, false, false}; //RN ITS HARD CODED, MAKE IT SO IT IMPORTS FROM SETTINGS
 
 extern uint8_t* moleUp_pixmap;
 extern xpm_image_t moleUp_img;
 extern uint8_t* moleDown_pixmap;
 extern xpm_image_t moleDown_img;
+// ADD BG PIXMAP HERE 
 
-// mole pos
+
 static const mole_position mole_positions[MOLE_NUM] = {
-    {150, 200},  
-    {400, 200},  
-    {650, 200},  
-    {150, 400},  
-    {400, 400},  
-    {650, 400}   
+    {150, 200}, {400, 200}, {650, 200},
+    {150, 400}, {400, 400}, {650, 400}
 };
 
 static const int time_up_durations[3][2] = {
@@ -28,155 +25,121 @@ static const int time_up_durations[3][2] = {
     {60, 180}   // HARD 1-3 secs
 };
 
-// Helper function to clear mole area with background
-void mole_clear_area(int mole_index) {
+void mole_draw_background(int mole_index) {
     if (mole_index < 0 || mole_index >= MOLE_NUM) return;
     
-    mole* currMole = &moles[mole_index];
-    vg_draw_rectangle(currMole->x, currMole->y, MOLE_WIDTH, MOLE_HEIGHT, 0x228B22); // REPLACE WITH BG XPM
+    mole* m = &moles[mole_index];
+    vg_draw_rectangle(m->x, m->y, MOLE_WIDTH, MOLE_HEIGHT, 0x228B22); //REPLACE WITH BG XPM
 }
 
-void moles_init(difficulty difficulty) {
-    game_config.difficulty = difficulty;
+// Single function to draw mole in specific state
+void mole_draw_state(int mole_index, bool up_state) {
+    if (mole_index < 0 || mole_index >= MOLE_NUM) return;
+    
+    mole* m = &moles[mole_index];
+    
+    if (up_state) {
+        draw_xpm_transparent(moleUp_pixmap, &moleUp_img, m->x, m->y);
+    } else {
+        draw_xpm_transparent(moleDown_pixmap, &moleDown_img, m->x, m->y);
+    }
+}
+
+void moles_init(difficulty diff) {
+    game_config.difficulty = diff;
     game_config.game_over = false;
     game_config.player_won = false;
-
+    
     srand(time(NULL));
     
-    // init moles
+    // init all moles in down state
     for (int i = 0; i < MOLE_NUM; i++) {
         moles[i].x = mole_positions[i].x;
         moles[i].y = mole_positions[i].y;
-        moles[i].hammered = false;
-        moles[i].visible = false;
-        moles[i].prev_visible = false; 
-        moles[i].time_up = 0;
-        moles[i].current_time = 0;
-        moles[i].animation_cycle_complete = false;
-        
-        // rand next appearance
-        moles[i].next_appearance_time = rand() % 300 + 60; // 1-5 sec delay
-        
-        mole_clear_area(i);
+        moles[i].state = MOLE_DOWN;
+        moles[i].timer = 0;
+        moles[i].next_up_time = rand() % 300 + 60; // get up randomly at 1-5 secs
+        moles[i].time_to_stay_up = 0;
     }
+    moles_draw_all();
 }
 
 void moles_update() {
     if (game_config.game_over) return;
     
     for (int i = 0; i < MOLE_NUM; i++) {
-        mole* currMole = &moles[i];
+        mole* m = &moles[i];
+        mole_state prev_state = m->state;
         
-        // store prev state
-        bool was_visible = currMole->visible;
-        
-        if (!currMole->visible && !currMole->hammered) {
-            // if mole hiding, check if its time to show up
-            currMole->next_appearance_time--;
-            if (currMole->next_appearance_time <= 0) {
-                mole_appear(i);
-            }
-        }
-        else if (currMole->visible && !currMole->hammered) {
-            // if mole up, count down timer
-            currMole->current_time++;
-            // check if mole should go down
-            if (currMole->current_time >= currMole->time_up) {
-                // clear previous state before hiding
-                if (was_visible) {
-                    mole_clear_area(i);
+        switch (m->state) {
+            case MOLE_DOWN:
+                m->timer++;
+                // check if its time to switch to upstate
+                if (m->timer >= m->next_up_time) {
+                    mole_draw_background(i);
+                    
+                    m->state = MOLE_UP;
+                    m->timer = 0;
+                    
+                    // stay up based on dificulty chosen
+                    int min_time = time_up_durations[game_config.difficulty][0];
+                    int max_time = time_up_durations[game_config.difficulty][1];
+                    m->time_to_stay_up = rand() % (max_time - min_time + 1) + min_time;
+                    
+                    mole_draw_state(i, true);
                 }
+                break;
                 
-                // hide mole
-                mole_hide(i);
-                currMole->animation_cycle_complete = true;
-                
-                // check if mole was hit and trigger gameover if not
-                if (!currMole->hammered) {
+            case MOLE_UP:
+                m->timer++;
+                // check if user was too slow
+                if (m->timer >= m->time_to_stay_up) {
                     // game over
                     game_config.game_over = true;
                     game_config.player_won = false;
                     return;
                 }
-            }
-        }
-        else if (currMole->hammered) {
-            currMole->current_time++;
-            if (currMole->current_time >= 60) { // 1 sec delay
-                // clear hammered state before reset
-                mole_clear_area(i);
-                mole_reset(i);
-            }
+                break;
+                
+            case MOLE_HIT:
+                m->timer++;
+                // Keep mole down for 1 second after being hit
+                if (m->timer >= 60) { 
+                    // reset to down state
+                    m->state = MOLE_DOWN;
+                    m->timer = 0;
+                    m->next_up_time = rand() % 240 + 120; // random 2-4 sec delay
+                    
+                    // draw down
+                    mole_draw_state(i, false);
+                }
+                break;
         }
     }
 }
 
-void mole_appear(int mole_index) {
-    if (mole_index < 0 || mole_index >= MOLE_NUM) return;
-    
-    mole* currMole = &moles[mole_index];
-    
-    // clear previous state
-    mole_clear_area(mole_index);
-    
-    currMole->visible = true;
-    currMole->hammered = false;
-    currMole->current_time = 0;
-    currMole->animation_cycle_complete = false;
-    
-    // fetch difficulty time settings and randomize it
-    int min_time = time_up_durations[game_config.difficulty][0];
-    int max_time = time_up_durations[game_config.difficulty][1];
-    currMole->time_up = rand() % (max_time - min_time + 1) + min_time;
-}
-
-void mole_hide(int mole_index) {
-    if (mole_index < 0 || mole_index >= MOLE_NUM) return;
-    
-    // clear before hiding
-    mole_clear_area(mole_index);
-    
-    moles[mole_index].visible = false;
-    moles[mole_index].current_time = 0;
-}
-
-void mole_reset(int mole_index) {
-    if (mole_index < 0 || mole_index >= MOLE_NUM) return;
-    
-    mole* currMole = &moles[mole_index];
-    
-    // clear curr state before reseting 
-    mole_clear_area(mole_index);
-    
-    currMole->visible = false;
-    currMole->hammered = false;
-    currMole->current_time = 0;
-    currMole->animation_cycle_complete = false;
-    
-    // rand next appearance time
-    currMole->next_appearance_time = rand() % 240 + 120; // 2-4 second delay
-}
-
 bool mole_check_collision(int16_t cursor_x, int16_t cursor_y) {
-    if (!_cursor.click) return false; // Only check collision on click
+    if (!_cursor.click) 
+        return false;
     
     for (int i = 0; i < MOLE_NUM; i++) {
-        mole* currMole = &moles[i];
+        mole* m = &moles[i];
         
-        if (currMole->visible && !currMole->hammered) {
-            // check cursor collision
-            if (cursor_x >= currMole->x && 
-                cursor_x <= currMole->x + MOLE_WIDTH &&
-                cursor_y >= currMole->y && 
-                cursor_y <= currMole->y + MOLE_HEIGHT) {
+        // check if mole is whacked
+        if (m->state == MOLE_UP) {
+            if (cursor_x >= m->x && cursor_x <= m->x + MOLE_WIDTH &&
+                cursor_y >= m->y && cursor_y <= m->y + MOLE_HEIGHT) {
                 
-                // Clear the up state before marking as hammered
-                mole_clear_area(i);
+                // update state to hit if true
+                m->state = MOLE_HIT;
+                m->timer = 0;
                 
-                //hit mole
-                currMole->hammered = true;
-                currMole->visible = false;
-                currMole->current_time = 0;
+                // remove up state by drawing bg
+                mole_draw_background(i);
+                
+                // draw down state
+                mole_draw_state(i, false);
+                
                 return true;
             }
         }
@@ -184,44 +147,32 @@ bool mole_check_collision(int16_t cursor_x, int16_t cursor_y) {
     return false;
 }
 
-void moles_draw() {
+void moles_draw_all() {
     for (int i = 0; i < MOLE_NUM; i++) {
-        mole* currMole = &moles[i];
+        mole* m = &moles[i];
         
-        if (currMole->visible && !currMole->hammered) {
-            draw_xpm_transparent(moleUp_pixmap, &moleUp_img, 
-                               currMole->x, currMole->y);
-        } else {
-            draw_xpm_transparent(moleDown_pixmap, &moleDown_img, 
-                               currMole->x, currMole->y);
+        switch (m->state) {
+            case MOLE_DOWN:
+            case MOLE_HIT:
+                mole_draw_state(i, false); // draw down
+                break;
+            case MOLE_UP:
+                mole_draw_state(i, true);   // draw up
+                break;
         }
     }
 }
 
-void moles_clear_all() {
-    for (int i = 0; i < MOLE_NUM; i++) {
-        mole_clear_area(i);
-    }
-}
-
-bool moles_check_game_over() {
-    return game_config.game_over;
-}
-
 void moles_cleanup() {
-    moles_clear_all();
-    
-    // reset moles
+    // clear all mole areas
     for (int i = 0; i < MOLE_NUM; i++) {
-        moles[i].visible = false;
-        moles[i].prev_visible = false;
-        moles[i].hammered = false;
-        moles[i].current_time = 0;
-        moles[i].time_up = 0;
-        moles[i].next_appearance_time = 0;
-        moles[i].animation_cycle_complete = false;
+        mole_draw_background(i);
+        moles[i].state = MOLE_DOWN;
+        moles[i].timer = 0;
+        moles[i].next_up_time = 0;
+        moles[i].time_to_stay_up = 0;
     }
-
+    
     game_config.game_over = false;
     game_config.player_won = false;
 }
@@ -239,6 +190,6 @@ void moles_set_player_won() {
     game_config.player_won = true;
 }
 
-void moles_set_difficulty(difficulty difficulty) {
-    game_config.difficulty = difficulty;
+void moles_set_difficulty(difficulty diff) {
+    game_config.difficulty = diff;
 }

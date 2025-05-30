@@ -12,9 +12,13 @@
 #define MOLE_WIDTH 256
 #define MOLE_HEIGHT 256
 
-struct packet; 
+// Simplified mole states
+typedef enum {
+    MOLE_DOWN,  
+    MOLE_UP,   
+    MOLE_HIT    
+} mole_state;
 
-// global TIME UP OPTIONS (EASY / MEDIUM / HARD) -> changeable in settings
 typedef enum {
     EASY = 0,
     MEDIUM = 1,
@@ -23,13 +27,10 @@ typedef enum {
 
 typedef struct {
     int16_t x, y;
-    bool hammered;
-    bool visible;
-    bool prev_visible;            
-    int time_up; //will be randomized
-    int current_time;             
-    int next_appearance_time;     
-    bool animation_cycle_complete;
+    mole_state state;
+    int timer;                   
+    int next_up_time;            // when to go from DOWN to UP
+    int time_to_stay_up;         // how long to stay UP
 } mole;
 
 typedef struct {
@@ -39,29 +40,22 @@ typedef struct {
 typedef struct {
     difficulty difficulty;
     bool game_over;
-    bool player_won;              
+    bool player_won;
 } mole_game_config;
 
-// global MOLE
+
 extern mole moles[MOLE_NUM];
 extern mole_game_config game_config;
 
-//function declarations
-void moles_init(difficulty difficulty);
+void moles_init(difficulty diff);
 void moles_update();
-void mole_appear(int mole_index);
-void mole_hide(int mole_index);
-void mole_reset(int mole_index);
 bool mole_check_collision(int16_t cursor_x, int16_t cursor_y);
-void moles_draw();
-bool moles_check_game_over();
+void moles_draw_all();
 void moles_cleanup();
-void moles_clear_all();
 
 bool moles_is_game_over();
-bool moles_player_won();        
-void moles_set_player_won();     
-
-void moles_set_difficulty(difficulty difficulty); // called by settings state
+bool moles_player_won();
+void moles_set_player_won();
+void moles_set_difficulty(difficulty diff);
 
 #endif
