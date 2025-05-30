@@ -143,13 +143,6 @@ int (vg_draw_rectangle)(uint16_t x, uint16_t y, uint16_t width, uint16_t height,
 }
 
 
-void erase_cursor(int16_t x, int16_t y) {
-    vg_draw_hline(x - 5, y, 11, 0x000000); 
-    for (int i = -5; i <= 5; i++) {
-        vg_draw_hline(x, y + i, 1, 0x000000);
-    }
-} 
-
 uint8_t* load_xpm(xpm_map_t xpm, xpm_image_t* img) {
     if (!img) return NULL;
     uint8_t* pixmap = xpm_load(xpm, XPM_8_8_8, img);

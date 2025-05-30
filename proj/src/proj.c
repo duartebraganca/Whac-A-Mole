@@ -48,15 +48,10 @@ int (proj_main_loop)(int argc, char* argv[]) {
   uint8_t packet_bytes[3];
   uint8_t byte_idx = 0;
 
-    int16_t x= (int16_t)(h_res/2);
-    int16_t y= (int16_t)(v_res/2);  
-    int16_t prev_x = x, prev_y = y; 
-    
-    draw_cursor(x,y); // Draw initial cursor at center
-    drawImage(whackMenu_pixmap, &whackMenu_img, 0, 0);
-    // drawImage(quit_button_pixmap, &quit_button_img, 500, 500);
-    // drawImage(mole_icon_pixmap, &mole_icon_img, 200, 200); 
-    // drawImage(quit_button_pixmap, &quit_button_img, 500, 500);
+  drawImage(whackMenu_pixmap, &whackMenu_img, 0, 0);
+  // drawImage(quit_button_pixmap, &quit_button_img, 500, 500);
+  // drawImage(mole_icon_pixmap, &mole_icon_img, 200, 200); 
+  // drawImage(quit_button_pixmap, &quit_button_img, 500, 500);
 
   int ipc_status, r;
   message msg;
@@ -75,41 +70,22 @@ int (proj_main_loop)(int argc, char* argv[]) {
             case HARDWARE:
                 // Mouse interrupt
                 if (msg.m_notify.interrupts & mouse_rq) {
-                    mouse_ih();
-                    if (mouse_error) break;
-                    
-                    uint8_t b = mouse_byte;
-                    if (byte_idx == 0 && !(b & BIT(3))) break; 
-                    
-                    packet_bytes[byte_idx++] = b;
-                    if (byte_idx == 3) {
-                        struct packet pp;
-                        process_packet(&pp, packet_bytes);
-                        cursor_handle_packet(&pp);
-                        // drawImage(mole_icon_pixmap, &mole_icon_img, 200, 200);
-                        // drawImage(quit_button_pixmap, &quit_button_img, 500, 500);
-                        
-                        prev_x = x;
-                        prev_y = y;
-                        
-                        x += pp.delta_x;
-                        y -= pp.delta_y;
-
-                        if (x < 0) x = 0;
-                        if ((uint16_t)x >= h_res) x = (int16_t)(h_res - 1);
-                        if (y < 0) y = 0;
-                        if ((uint16_t)y >= v_res) y = (int16_t)(v_res - 1);
-
-
-
-                        draw_cursor(x,y);
-                        //TODO FIX: erase cursor of previous space to avoid trailing
-                        erase_cursor(x,y);
-
-                        byte_idx = 0;
-                    }
+                 mouse_ih();
+                 if (mouse_error) break;
+    
+                 uint8_t b = mouse_byte;
+                 if (byte_idx == 0 && !(b & BIT(3))) break; 
+    
+                 packet_bytes[byte_idx++] = b;
+                 if (byte_idx == 3) {
+                  struct packet pp;
+                  process_packet(&pp, packet_bytes);
+                  //simplified version
+                  cursor_handle_packet(&pp);
+        
+                  byte_idx = 0;
                 }
-
+               }
                 // Keyboard interrupt
                 if (msg.m_notify.interrupts & keyboard_rq) {
                     kbc_ih();
