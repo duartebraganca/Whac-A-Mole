@@ -7,7 +7,6 @@
 #include <machine/int86.h>
 #include <sys/mman.h>
 #include <minix/sysutil.h>
-#include "sprites/cursor.xpm"
 #include "sprites/quit_button.xpm"
 #include "sprites/whack.xpm"
 #include "sprites/whackMenu.xpm"
