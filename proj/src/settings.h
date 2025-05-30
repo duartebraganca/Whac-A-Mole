@@ -56,7 +56,17 @@ typedef struct {
 
 extern Settings game_settings;
 
+typedef enum {
+    DIFFICULTY_EASY,
+    DIFFICULTY_MEDIUM,
+    DIFFICULTY_HARD,
+} DifficultyChoice;
+
+extern DifficultyChoice difficulty_choice;
+
 void draw_settings_menu();
 void update_settings(int mouse_sensitivity, int difficulty);
+void update_selector_position();
+
 
 #endif // SETTINGS_H

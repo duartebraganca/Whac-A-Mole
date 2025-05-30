@@ -61,18 +61,23 @@ void handle_settings_input (game *game_){
             game_settings.mouse_sensitivity += 1;
             printf("sensitivity increased: %.3f\n", game_settings.mouse_sensitivity);
         } else if (cursor_inside_box(DIFFICULTY_EASY_X, DIFFICULTY_EASY_Y, DIFFICULTY_EASY_W, HEIGHT)) {
+            difficulty_choice = DIFFICULTY_EASY;
             game_settings.difficulty = 1;
             printf("difficulty set to Easy: %d\n", game_settings.difficulty);
         } else if (cursor_inside_box(DIFFICULTY_MEDIUM_X, DIFFICULTY_MEDIUM_Y, DIFFICULTY_MEDIUM_W, HEIGHT)) {
+            difficulty_choice = DIFFICULTY_MEDIUM;
             game_settings.difficulty = 2;
             printf("difficulty set to Medium: %d\n", game_settings.difficulty);
         } else if (cursor_inside_box(DIFFICULTY_HARD_X, DIFFICULTY_HARD_Y, DIFFICULTY_HARD_W, HEIGHT)) {
+            difficulty_choice = DIFFICULTY_HARD;
             game_settings.difficulty = 3;
             printf("difficulty set to Hard: %d\n", game_settings.difficulty);
         } else if (cursor_inside_box(BACK_TO_MENU_X, BACK_TO_MENU_Y, BACK_TO_MENU_W, HEIGHT)) {
             printf("returning to menu\n");
             game_->currState = MENU_STATE;
         }
+
+        update_selector_position();
         _cursor.click = false; //pa so deixar uma açao por click por vez (havia um bug q accionava tipo 9 vezes por cada click)
     }
 }
@@ -102,3 +107,6 @@ void load(gameState state) {
             break;
     }
 }
+
+
+
