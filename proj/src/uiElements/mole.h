@@ -43,5 +43,18 @@ extern mole moles[NUM_MOLES];
 extern mole_game_config gameConfig;
 
 //function declarations
+void moles_init(difficulty_level difficulty);
+void moles_update();
+void mole_appear(int mole_index);
+void mole_hide(int mole_index);
+void mole_reset(int mole_index);
+bool mole_check_collision(int16_t cursor_x, int16_t cursor_y);
+void moles_draw();
+bool moles_check_game_over();
+void moles_cleanup();
+
+bool moles_is_game_over();
+
+void moles_set_difficulty(difficulty_level difficulty); // called by settings state
 
 #endif
