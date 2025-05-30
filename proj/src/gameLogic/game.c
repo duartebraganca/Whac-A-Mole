@@ -49,7 +49,10 @@ void handle_game_input (game *game_){
 
     //game logic (placeholder for now)
     if (_cursor.click)
-     game_->currState = MENU_STATE;     
+     game_->currState = MENU_STATE; 
+
+    // IMPORT FUNCTIONS FROM MOLE.H
+
 }
 
 void handle_settings_input (game *game_){

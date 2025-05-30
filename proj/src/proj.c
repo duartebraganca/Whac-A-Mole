@@ -36,11 +36,12 @@ int (proj_main_loop)(int argc, char* argv[]) {
   load_allxpm();
 
   cursor_init();
+  // INIT MOLES
 
   game game_ = {MENU_STATE, true};
 
   load(game_.currState);
-  
+
   cursor_save_background();
   cursor_draw();
 
