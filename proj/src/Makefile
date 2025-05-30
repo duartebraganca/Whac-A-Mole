@@ -13,6 +13,7 @@ PROG=proj
 .PATH: ${.CURDIR}/projDrivers/timer
 .PATH: ${.CURDIR}/states
 .PATH: ${.CURDIR}/uiElements
+.PATH: ${.CURDIR}/sprites
 
 # source code files to be compiled
 # IMPORTANTE, SEMPRE Q SE ADICIONAR UM NOVO FICHEIRO TEMOS Q INCLUIR AQUI
