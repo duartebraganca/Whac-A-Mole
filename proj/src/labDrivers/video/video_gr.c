@@ -176,11 +176,6 @@ int draw_xpm(uint8_t* pixmap, xpm_image_t* img, uint16_t x, uint16_t y) {
             uint32_t px = (row * width + col) * 3;
             uint32_t vram = ((y + row) * h_res + (x + col)) * 3;
 
-            // (assuming black = transparent) <- CAUSING ISSUES WITH MENU LOAD
-            if (pixmap[px] == 0 && pixmap[px+1] == 0 && pixmap[px+2] == 0) {
-                continue;
-            }
-
             // RGB order
             video_mem[vram]     = pixmap[px];     // R
             video_mem[vram + 1] = pixmap[px + 1]; // G
@@ -191,6 +186,34 @@ int draw_xpm(uint8_t* pixmap, xpm_image_t* img, uint16_t x, uint16_t y) {
     return 0;
 }
 
+int draw_xpm_transparent(uint8_t* pixmap, xpm_image_t* img, uint16_t x, uint16_t y) {
+    if (!pixmap || !img || !video_mem) return 1;
+
+    uint16_t width = img->width;
+    uint16_t height = img->height;
+
+    if (x >= h_res || y >= v_res) return 0;
+
+    uint16_t draw_width = (x + width > h_res) ? h_res - x : width;
+    uint16_t draw_height = (y + height > v_res) ? v_res - y : height;
+
+    for (uint16_t row = 0; row < draw_height; row++) {
+        for (uint16_t col = 0; col < draw_width; col++) {
+            uint32_t px = (row * width + col) * 3;
+            uint32_t vram = ((y + row) * h_res + (x + col)) * 3;
+            
+            // skip transparent pixels
+            if ((pixmap[px] == 0 && pixmap[px+1] == 0 && pixmap[px+2] == 0)) // black = transparent
+                continue;
+            
+            video_mem[vram]     = pixmap[px];     // R
+            video_mem[vram + 1] = pixmap[px + 1]; // G
+            video_mem[vram + 2] = pixmap[px + 2]; // B
+        }
+    }
+
+    return 0;
+}
 
 void free_xpm(uint8_t* pixmap) {
     if (pixmap) {
@@ -200,14 +223,9 @@ void free_xpm(uint8_t* pixmap) {
 
 void load_allxpm(){
     cursor_pixmap = load_xpm((xpm_map_t)hammerCursor, &hammerCursor_img);
-    // quit_button_pixmap = load_xpm((xpm_map_t)quit_button, &quit_button_img);
-    // mole_icon_pixmap = load_xpm((xpm_map_t)mole_icon, &mole_icon_img);
-    whackMenu_pixmap = load_xpm((xpm_map_t)whackMenu, &whackMenu_img);
     hammerCursor_pixmap = load_xpm((xpm_map_t)hammerCursor, &hammerCursor_img);
-}
-
-void draw_cursor(int16_t x, int16_t y) {
-    draw_xpm(hammerCursor_pixmap, &hammerCursor_img, x, y);
+    hammerCursorClick_pixmap = load_xpm((xpm_map_t)hammerCursorClick, &hammerCursorClick_img);
+    whackMenu_pixmap = load_xpm((xpm_map_t)whackMenu, &whackMenu_img);
 }
 
 void drawImage(uint8_t* pixmap, xpm_image_t* img, int16_t x, int16_t y) {
@@ -216,5 +234,7 @@ void drawImage(uint8_t* pixmap, xpm_image_t* img, int16_t x, int16_t y) {
 
 void free_allxpm(){
     free_xpm(cursor_pixmap);
+    free_xpm(hammerCursor_pixmap);
+    free_xpm(hammerCursorClick_pixmap);
     free_xpm(whackMenu_pixmap);
 }

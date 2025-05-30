@@ -12,6 +12,7 @@
 #include "sprites/whack.xpm"
 #include "sprites/whackMenu.xpm"
 #include "sprites/hammerCursor.xpm"
+#include "sprites/hammerCursorClick.xpm"
 
 // global variables
 extern unsigned h_res;     
@@ -23,6 +24,8 @@ extern uint8_t* mole_icon_pixmap;
 extern xpm_image_t mole_icon_img;
 extern uint8_t* hammerCursor_pixmap;
 extern xpm_image_t hammerCursor_img;
+extern uint8_t* hammerCursorClick_pixmap;
+extern xpm_image_t hammerCursorClick_img;
 
 // Function prototypes
 void *(vg_init)(uint16_t mode);
@@ -37,6 +40,7 @@ void (erase_cursor)(int16_t x, int16_t y);
 // XPM functions
 uint8_t* load_xpm(xpm_map_t xpm, xpm_image_t* img);
 int draw_xpm(uint8_t* pixmap, xpm_image_t* img, uint16_t x, uint16_t y);
+int draw_xpm_transparent(uint8_t* pixmap, xpm_image_t* img, uint16_t x, uint16_t y);
 void free_xpm(uint8_t* pixmap);
 void load_allxpm();
 void free_allxpm();
