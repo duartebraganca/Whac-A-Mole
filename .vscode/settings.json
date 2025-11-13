@@ -1,15 +1,7 @@
 {
     "files.associations": {
-        "i8254.h": "c",
-        "timer.h": "c",
-        "stdbool.h": "c",
-        "stdint.h": "c",
-        "lab3.h": "c",
-        "i8042.h": "c",
-        "lcf.h": "c",
-        "cstdint": "cpp",
-        "lab4.h": "c",
-        "*.xpm": "c",
-        "mouse.h": "c"
+        "cursor.h": "c",
+        "video_gr.h": "c",
+        "keyboard.h": "c"
     }
 }
