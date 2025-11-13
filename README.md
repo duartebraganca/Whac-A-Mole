@@ -1,5 +1,8 @@
 # Whac-A-Mole Game for MINIX OS
 
+![Imagem WhatsApp 2025-11-13 às 16 58 10_1c5b19a2](https://github.com/user-attachments/assets/f7534398-777f-4149-99f0-215c522a4497)
+
+
 ## 1. About Our Application
 
 ### 1.1 What Was Our Goal?
@@ -115,4 +118,5 @@ Group members:
 2. &lt;Duarte&gt; &lt;Pombo&gt; (&lt;up202304549@up.pt&gt;)
 3. &lt;Duarte&gt; &lt;Bragança&gt; (&lt;up202306024@up.pt&gt;)
 4. &lt;Leonor&gt; &lt;Matias&gt; (&lt;up202303772@up.pt&gt;)
+
 
