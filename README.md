@@ -44,18 +44,31 @@ At its core, the game flow is as follows:
 - The game state is **updated** accordingly
 
 ├── src
+
 │ ├── gameLogic # Game engine & mechanics: manages actions according to game state
+
 │ ├── labDrivers # Device driver implementations from lab sessions
+
 │ ├── lib
+
 │ ├── Makefile
+
 │ ├── proj.c # Core of the project: game loop & state switching logic
+
 │ ├── projDrivers # Modified drivers adapted to project context
+
 │ ├── proj.h
+
 │ ├── settings.c # Manages difficulty, mouse sensitivity, etc.
+
 │ ├── settings.h
+
 │ ├── sprites # XPM graphical resources
+
 │ ├── uiElements # Logic for main UI components (cursor, moles)
+
 │ ├── utils # Hardware management utilities (interrupts, etc.)
+
 └──
 
 ## 3. Devices Used & Their Purpose
@@ -102,3 +115,4 @@ Group members:
 2. &lt;Duarte&gt; &lt;Pombo&gt; (&lt;up202304549@up.pt&gt;)
 3. &lt;Duarte&gt; &lt;Bragança&gt; (&lt;up202306024@up.pt&gt;)
 4. &lt;Leonor&gt; &lt;Matias&gt; (&lt;up202303772@up.pt&gt;)
+
